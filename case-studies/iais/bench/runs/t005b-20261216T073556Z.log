@@ -1,0 +1,34 @@
+# t005b 2026-12-16T07:35:56Z
+device Intel(R) Arc(TM) Pro B70 Graphics, 1 devices visible; timestamp 52.000 ns a tick
+
+P-018: 1000 dependent empty launches in one regular in-order list (median of 15)
+  wg    1 x  16 lanes, no events: 1.090 us a launch (host)
+  wg    1 x  16 lanes, events : 1.481 us a launch (host); device: kernel 0.466 us + gap 0.971 us
+  wg    1 x 256 lanes, no events: 0.476 us a launch (host)
+  wg    1 x 256 lanes, events : 1.450 us a launch (host); device: kernel 0.463 us + gap 0.974 us
+  wg   32 x  16 lanes, no events: 0.481 us a launch (host)
+  wg   32 x  16 lanes, events : 1.450 us a launch (host); device: kernel 0.464 us + gap 0.973 us
+  wg   32 x 256 lanes, no events: 0.543 us a launch (host)
+  wg   32 x 256 lanes, events : 1.450 us a launch (host); device: kernel 0.465 us + gap 0.971 us
+  wg  128 x  16 lanes, no events: 0.543 us a launch (host)
+  wg  128 x  16 lanes, events : 1.450 us a launch (host); device: kernel 0.465 us + gap 0.972 us
+  wg  128 x 256 lanes, no events: 0.543 us a launch (host)
+  wg  128 x 256 lanes, events : 1.449 us a launch (host); device: kernel 0.464 us + gap 0.972 us
+
+P-019: K software grid barriers in one launch of W work-groups x 256 lanes (median of 15)
+  W    8: launch 697.1 us (K 0: 0.52 us) -> 0.348 us a barrier
+  W   32: launch 779.9 us (K 0: 0.52 us) -> 0.390 us a barrier
+  W   64: launch 1146.6 us (K 0: 0.42 us) -> 0.573 us a barrier
+  W  128: launch 2285.3 us (K 0: 0.52 us) -> 1.142 us a barrier
+t005_l0 exit 0
+send start -> every waiter released, us (median of 21; both cards at once)
+S      0  fused  card0   11.56  card1    3.44
+S      0  split  card0   12.81  card1   13.02
+               (card0: send end -> wait start 8.85 us)
+S  32768  fused  card0   14.06  card1    6.04
+S  32768  split  card0   14.17  card1   12.60
+               (card0: send end -> wait start 5.00 us)
+S  65536  fused  card0   17.08  card1    9.06
+S  65536  split  card0   18.12  card1   12.71
+               (card0: send end -> wait start 0.83 us)
+t005_p2p exit 0

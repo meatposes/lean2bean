@@ -1,0 +1,38 @@
+card 0: Intel Arc Pro B70 (0xE223), 32 Xe-cores, 256 EUs, 2800 MHz, 32.5 GB, GuC interface 1.46.0
+card 1: Intel Arc Pro B70 (0xE223), 32 Xe-cores, 256 EUs, 2800 MHz, 32.5 GB, GuC interface 1.46.0
+prefill chunk: 8192 rows (the 8192-row chunk's scratch takes 3.851 GB a card from the experts, 0.150 GB of it while decoding - the rest is lent back between prompts; projected decode 3.06 -> 3.06 ms a token, within 1%; two cards take it whenever both keep an expert cache)
+card 0: resident int8 mixer slabs 0.640 GB at context 33280
+card 1: resident int8 mixer slabs 0.640 GB at context 33280
+card 0: resident bf16 and int8 hyper-connection slabs 1.513 GB at context 33280
+card 1: resident bf16 and int8 hyper-connection slabs 1.513 GB at context 33280
+layers: all 40, each card half of every layer (--parallel tp); max_len 33280
+experts: id order (no routing profile in or beside the snapshot); resident a card: f 1.0000 / 1.0000 (cache 24.442 / 24.442 GB)
+host: pinned 1.471 GB (the n-gram table 0.454: its scales and the row cache, the rows on the drive + experts 0.000 + the embedding 1.017 + the prefix cache 0.000) of MemAvailable 141.956 GB, 16 GiB kept
+card 0: weights 9.690 GB with every expert half resident, kv 0.178, state + scratch + crossings 0.043, prefill 7.377
+card 1: weights 9.690 GB with every expert half resident, kv 0.178, state + scratch + crossings 0.043, prefill 7.377
+n-gram table: on the drive (/q/ple-int8/, nvme0n1p1): its q rows read on demand by 128 threads, a row cache of 1048576 rows (134 MB); probe 1024 rows in 15.3 ms = 66871 rows/s; the scales pinned
+load_qwen4exp: /q/
+  model       qwen4-35b-a3b (Qwen4MoeForConditionalGeneration): 40 of 40 layers, tensor parallel over two cards (the embedding in host RAM), dense int4, hyper-connections int8, routed experts int4 g64; 96220 tensors, 0 unconsumed
+  skipped     by design: 333 visual tensors, 0 bf16 PLE shards, 2333 mtp.* (the head not loaded)
+  card 0      its half of every layer: weights    9689839872 B   9.690 GB + the int8 head's half, 10240 of 10240 experts' halves in VRAM (f 1.000)
+  card 1      its half of every layer: weights    9689839872 B   9.690 GB + the int8 head's half, 10240 of 10240 experts' halves in VRAM (f 1.000)
+  host        the n-gram table 0.320 GB (pointer tables on both cards), the embedding 1.017 GB, the experts' halves 0.000 GB pinned; read/token a card 1.401 GB (derived); load 22.7 s
+  disk        the layers' 18.920 GB read at 2.17 GB/s (4 O_DIRECT readers, one layer ahead); the repack waited 0.2 s for it
+  stages      the files opened 0.4 s, checks 1.8 s, the n-gram table's ranges, the embedding and the tier 1.6 s; the layers 17.9 s: waited for the disk 0.2 s, repacked 16.2 s, then on a thread a card: cut into halves 9.3 / 9.3 s, uploaded 2.6 / 2.6 s, host experts copied 0.0 / 0.0 s; beside them the n-gram table 1.2 s (ranges allocated 0.1 s, rows read 0.2 s = 1.35 GB/s, page tags 0.0 s, 39088 rows compared 0.9 s), waited for after the layers 0.0 s; final mixer, head and MTP head 0.9 s
+engine: Qwen4-35B-A3B, --parallel tp, 741 launches a token a card, max_len 33280; 81920 expert block words read back through the tables
+prefill: l0-int8 backend, chunk 8192, each chunk on both cards with two crossings a layer + 6 launches a card for the head
+--prefill-length: one untimed 4096-id prompt pass first, the engine reset to its loaded state
+pp: 4096 ids in 275.9 ms (14846.52 t/s) - first prefill launch to the first generated id; chunk 2048, 6416 L0 launches, pos 4096
+first steps (ms): 5.19 4.89 4.83 4.85 4.82 4.83 4.82 4.83 4.82 4.81 4.83 4.82 4.84 4.82 4.83 4.82
+generate: 256 ids, 206.69 t/s, 4.84 ms/token
+n-gram table reads: 139280 rows, 54.9 % from the row cache, 1341 reads (5.6 MB), read p50 / p99 / p99.9 99 / 13377 / 13583 us, waited 0.017 s; n-gram ids: the host's equal the card's at 0 of 0 steps
+misses: 0.00 / 0.00 routed expert halves a token read from host memory, card 0 / card 1 (16 sampled steps after the timed ones)
+pp: 32768 ids in 1864.5 ms (17575.02 t/s) - first prefill launch to the first generated id; chunk 8192, 21680 L0 launches, pos 32768
+first steps (ms): 6.00 5.44 5.43 5.36 5.39 5.35 5.32 5.37 5.27 5.34 5.28 5.26 5.29 5.21 5.26 5.22
+generate: 256 ids, 195.91 t/s, 5.10 ms/token
+n-gram table reads: 667920 rows, 90.6 % from the row cache, 1341 reads (5.6 MB), read p50 / p99 / p99.9 99 / 13377 / 13583 us, waited 0.017 s; n-gram ids: the host's equal the card's at 0 of 0 steps
+misses: 0.00 / 0.00 routed expert halves a token read from host memory, card 0 / card 1 (16 sampled steps after the timed ones)
+| b70-decode unknown qwen4exp L40 int8-head flash tp2 | 4096 | 256 | 206.69 | 4.84 |
+| b70-decode unknown qwen4exp L40 int8-head flash tp2 l0 pp | 4096 | 2048 | 275.9 | 14846.52 |
+| b70-decode unknown qwen4exp L40 int8-head flash tp2 | 32768 | 256 | 195.91 | 5.10 |
+| b70-decode unknown qwen4exp L40 int8-head flash tp2 l0 pp | 32768 | 8192 | 1864.5 | 17575.02 |

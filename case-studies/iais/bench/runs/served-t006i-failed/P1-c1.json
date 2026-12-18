@@ -1,0 +1,636 @@
+{
+ "conc": 1,
+ "secs": 90.0,
+ "chunk_tokens": 1.0141506240267215,
+ "total_tps": 410.08870733560525,
+ "req_rate_mean": 492.9671143716044,
+ "reqs": [
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1020,
+   "ttft": 0.0682973861694336,
+   "rate": 482.1410704120519,
+   "end": 1797436067.7125394
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1016,
+   "ttft": 0.06812834739685059,
+   "rate": 407.9163916341438,
+   "end": 1797436070.288727
+  },
+  {
+   "cat": "code",
+   "n": 566,
+   "chunks": 566,
+   "ttft": 0.07073259353637695,
+   "rate": 376.86062410686145,
+   "end": 1797436071.8588572
+  },
+  {
+   "cat": "math",
+   "n": 295,
+   "chunks": 285,
+   "ttft": 0.06931090354919434,
+   "rate": 604.7625609114949,
+   "end": 1797436072.4144711
+  },
+  {
+   "cat": "math",
+   "n": 405,
+   "chunks": 379,
+   "ttft": 0.07442235946655273,
+   "rate": 669.7523183446257,
+   "end": 1797436073.092379
+  },
+  {
+   "cat": "math",
+   "n": 314,
+   "chunks": 295,
+   "ttft": 0.07077908515930176,
+   "rate": 535.0483697295693,
+   "end": 1797436073.7490997
+  },
+  {
+   "cat": "math",
+   "n": 363,
+   "chunks": 338,
+   "ttft": 0.06793904304504395,
+   "rate": 653.7296263031856,
+   "end": 1797436074.3709736
+  },
+  {
+   "cat": "tool",
+   "n": 841,
+   "chunks": 841,
+   "ttft": 0.06876802444458008,
+   "rate": 467.0597647504246,
+   "end": 1797436076.238423
+  },
+  {
+   "cat": "tool",
+   "n": 436,
+   "chunks": 436,
+   "ttft": 0.06891274452209473,
+   "rate": 601.3408435478183,
+   "end": 1797436077.0308974
+  },
+  {
+   "cat": "prose",
+   "n": 502,
+   "chunks": 502,
+   "ttft": 0.0669546127319336,
+   "rate": 219.46831038504126,
+   "end": 1797436079.3807392
+  },
+  {
+   "cat": "prose",
+   "n": 490,
+   "chunks": 490,
+   "ttft": 0.06752681732177734,
+   "rate": 286.3387856446311,
+   "end": 1797436081.1562164
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1024,
+   "ttft": 0.06897187232971191,
+   "rate": 533.9491256820469,
+   "end": 1797436083.1412828
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1024,
+   "ttft": 0.06833839416503906,
+   "rate": 491.1909488786379,
+   "end": 1797436085.2924848
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1024,
+   "ttft": 0.06860661506652832,
+   "rate": 412.8628537712702,
+   "end": 1797436087.8391047
+  },
+  {
+   "cat": "code",
+   "n": 530,
+   "chunks": 529,
+   "ttft": 0.0671532154083252,
+   "rate": 407.1458327675438,
+   "end": 1797436089.2057188
+  },
+  {
+   "cat": "math",
+   "n": 249,
+   "chunks": 237,
+   "ttft": 0.0696415901184082,
+   "rate": 712.2571004033114,
+   "end": 1797436089.623717
+  },
+  {
+   "cat": "math",
+   "n": 385,
+   "chunks": 360,
+   "ttft": 0.06946372985839844,
+   "rate": 659.0637473202473,
+   "end": 1797436090.2759883
+  },
+  {
+   "cat": "math",
+   "n": 355,
+   "chunks": 331,
+   "ttft": 0.07072997093200684,
+   "rate": 547.5907716954996,
+   "end": 1797436090.9933639
+  },
+  {
+   "cat": "math",
+   "n": 359,
+   "chunks": 332,
+   "ttft": 0.06756305694580078,
+   "rate": 658.8945991261608,
+   "end": 1797436091.6044674
+  },
+  {
+   "cat": "tool",
+   "n": 771,
+   "chunks": 771,
+   "ttft": 0.06838655471801758,
+   "rate": 544.0199387761255,
+   "end": 1797436093.0884361
+  },
+  {
+   "cat": "tool",
+   "n": 436,
+   "chunks": 436,
+   "ttft": 0.0688788890838623,
+   "rate": 618.4655529563785,
+   "end": 1797436093.86084
+  },
+  {
+   "cat": "prose",
+   "n": 513,
+   "chunks": 513,
+   "ttft": 0.06577467918395996,
+   "rate": 206.01855514609488,
+   "end": 1797436096.4119573
+  },
+  {
+   "cat": "prose",
+   "n": 540,
+   "chunks": 540,
+   "ttft": 0.06868815422058105,
+   "rate": 276.3784179020726,
+   "end": 1797436098.4310408
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1022,
+   "ttft": 0.0693960189819336,
+   "rate": 532.3335609093895,
+   "end": 1797436100.4223363
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1014,
+   "ttft": 0.06746506690979004,
+   "rate": 479.9477803505851,
+   "end": 1797436102.6214519
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1016,
+   "ttft": 0.06912589073181152,
+   "rate": 406.9680285088077,
+   "end": 1797436105.2050474
+  },
+  {
+   "cat": "code",
+   "n": 542,
+   "chunks": 542,
+   "ttft": 0.06781005859375,
+   "rate": 399.0007503073236,
+   "end": 1797436106.6289127
+  },
+  {
+   "cat": "math",
+   "n": 281,
+   "chunks": 269,
+   "ttft": 0.06978106498718262,
+   "rate": 675.9454042934778,
+   "end": 1797436107.113097
+  },
+  {
+   "cat": "math",
+   "n": 405,
+   "chunks": 379,
+   "ttft": 0.0692908763885498,
+   "rate": 655.2882771571645,
+   "end": 1797436107.7990952
+  },
+  {
+   "cat": "math",
+   "n": 328,
+   "chunks": 307,
+   "ttft": 0.0708165168762207,
+   "rate": 532.507877912067,
+   "end": 1797436108.4841633
+  },
+  {
+   "cat": "math",
+   "n": 334,
+   "chunks": 313,
+   "ttft": 0.0677344799041748,
+   "rate": 676.1135647420687,
+   "end": 1797436109.044585
+  },
+  {
+   "cat": "tool",
+   "n": 843,
+   "chunks": 843,
+   "ttft": 0.068817138671875,
+   "rate": 449.7505868617095,
+   "end": 1797436110.9857655
+  },
+  {
+   "cat": "tool",
+   "n": 427,
+   "chunks": 427,
+   "ttft": 0.06843280792236328,
+   "rate": 636.7688895224519,
+   "end": 1797436111.7233663
+  },
+  {
+   "cat": "prose",
+   "n": 548,
+   "chunks": 548,
+   "ttft": 0.06674647331237793,
+   "rate": 219.5426851393952,
+   "end": 1797436114.2818224
+  },
+  {
+   "cat": "prose",
+   "n": 562,
+   "chunks": 562,
+   "ttft": 0.06796050071716309,
+   "rate": 265.058581325403,
+   "end": 1797436116.4664757
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1024,
+   "ttft": 0.069915771484375,
+   "rate": 503.06816201457394,
+   "end": 1797436118.5701056
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1024,
+   "ttft": 0.06789040565490723,
+   "rate": 501.80981442697095,
+   "end": 1797436120.6767805
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1018,
+   "ttft": 0.06746697425842285,
+   "rate": 405.41405131163725,
+   "end": 1797436123.2677608
+  },
+  {
+   "cat": "code",
+   "n": 477,
+   "chunks": 476,
+   "ttft": 0.06800198554992676,
+   "rate": 425.75764155588695,
+   "end": 1797436124.4539723
+  },
+  {
+   "cat": "math",
+   "n": 387,
+   "chunks": 365,
+   "ttft": 0.07007098197937012,
+   "rate": 622.9849086937298,
+   "end": 1797436125.1438086
+  },
+  {
+   "cat": "math",
+   "n": 377,
+   "chunks": 352,
+   "ttft": 0.06960010528564453,
+   "rate": 656.661917390238,
+   "end": 1797436125.7861664
+  },
+  {
+   "cat": "math",
+   "n": 351,
+   "chunks": 326,
+   "ttft": 0.06977415084838867,
+   "rate": 500.28606150492755,
+   "end": 1797436126.5557384
+  },
+  {
+   "cat": "math",
+   "n": 368,
+   "chunks": 341,
+   "ttft": 0.06758546829223633,
+   "rate": 674.8690837524294,
+   "end": 1797436127.1673145
+  },
+  {
+   "cat": "tool",
+   "n": 771,
+   "chunks": 771,
+   "ttft": 0.06856751441955566,
+   "rate": 488.2733242248642,
+   "end": 1797436128.813036
+  },
+  {
+   "cat": "tool",
+   "n": 436,
+   "chunks": 436,
+   "ttft": 0.0685427188873291,
+   "rate": 612.5143567318015,
+   "end": 1797436129.5919816
+  },
+  {
+   "cat": "prose",
+   "n": 484,
+   "chunks": 484,
+   "ttft": 0.06668829917907715,
+   "rate": 215.80514984024327,
+   "end": 1797436131.8969657
+  },
+  {
+   "cat": "prose",
+   "n": 772,
+   "chunks": 772,
+   "ttft": 0.07220196723937988,
+   "rate": 285.2864779429785,
+   "end": 1797436134.6718822
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1022,
+   "ttft": 0.07428145408630371,
+   "rate": 491.6792820988104,
+   "end": 1797436136.8269598
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1020,
+   "ttft": 0.07135868072509766,
+   "rate": 464.2224681280513,
+   "end": 1797436139.1021721
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1012,
+   "ttft": 0.0725100040435791,
+   "rate": 379.1009180099427,
+   "end": 1797436141.873339
+  },
+  {
+   "cat": "code",
+   "n": 544,
+   "chunks": 544,
+   "ttft": 0.07099437713623047,
+   "rate": 397.87440030774684,
+   "end": 1797436143.3092976
+  },
+  {
+   "cat": "math",
+   "n": 249,
+   "chunks": 237,
+   "ttft": 0.07147908210754395,
+   "rate": 692.1560850187182,
+   "end": 1797436143.739209
+  },
+  {
+   "cat": "math",
+   "n": 403,
+   "chunks": 377,
+   "ttft": 0.06977152824401855,
+   "rate": 699.2565008771238,
+   "end": 1797436144.3840454
+  },
+  {
+   "cat": "math",
+   "n": 356,
+   "chunks": 332,
+   "ttft": 0.07040190696716309,
+   "rate": 528.3315970398799,
+   "end": 1797436145.1265407
+  },
+  {
+   "cat": "math",
+   "n": 363,
+   "chunks": 338,
+   "ttft": 0.07173991203308105,
+   "rate": 655.3271883831783,
+   "end": 1797436145.7508636
+  },
+  {
+   "cat": "tool",
+   "n": 834,
+   "chunks": 834,
+   "ttft": 0.06872129440307617,
+   "rate": 465.7119973127811,
+   "end": 1797436147.6084645
+  },
+  {
+   "cat": "tool",
+   "n": 427,
+   "chunks": 427,
+   "ttft": 0.06803560256958008,
+   "rate": 631.7408537113557,
+   "end": 1797436148.3510137
+  },
+  {
+   "cat": "prose",
+   "n": 469,
+   "chunks": 469,
+   "ttft": 0.06742525100708008,
+   "rate": 222.14823883625283,
+   "end": 1797436150.525308
+  },
+  {
+   "cat": "prose",
+   "n": 662,
+   "chunks": 662,
+   "ttft": 0.07148122787475586,
+   "rate": 284.9434939424576,
+   "end": 1797436152.9167142
+  },
+  {
+   "cat": "code",
+   "n": 1024,
+   "chunks": 1024,
+   "ttft": 0.06898379325866699,
+   "rate": 471.3207920146059,
+   "end": 1797436155.1563704
+  }
+ ],
+ "nsamples": {
+  "0": 179,
+  "1": 179
+ },
+ "xmx": {
+  "0": {
+   "r:IA_VERTEX": 0.0,
+   "r:GPGPU_THREADGROUP_COUNT": 0.0,
+   "r:ASYNC_GPGPU_THREADGROUP_COUNT": 0.0,
+   "r:RASTERIZER_SAMPLE_OUTPUT": 0.0,
+   "r:ICACHE_HIT": 0.0,
+   "r:ICACHE_MISS": 0.0,
+   "r:XVE_INST_EXECUTED_ALU0_ALL": 0.0,
+   "r:XVE_INST_EXECUTED_ALU1_ALL": 0.0,
+   "r:XVE_INST_EXECUTED_ALU2_ALL": 0.0,
+   "r:XVE_INST_EXECUTED_BARRIER": 0.0,
+   "r:XVE_INST_EXECUTED_BITCONV": 0.0,
+   "r:XVE_INST_EXECUTED_CONTROL_ALL": 0.0,
+   "r:XVE_INST_EXECUTED_FP16": 0.0,
+   "r:XVE_INST_EXECUTED_FP32": 0.0,
+   "r:XVE_INST_EXECUTED_FP64": 0.0,
+   "r:XVE_INST_EXECUTED_FP64_2ND": 0.0,
+   "r:XVE_INST_EXECUTED_INT16": 0.0,
+   "r:XVE_INST_EXECUTED_INT32": 0.0,
+   "r:XVE_INST_EXECUTED_INT64": 0.0,
+   "r:XVE_INST_EXECUTED_MATH": 0.0,
+   "r:XVE_INST_EXECUTED_NONDIVERGENT": 0.0,
+   "r:XVE_INST_EXECUTED_PREDICATION": 0.0,
+   "r:XVE_INST_EXECUTED_SEND_ALL": 0.0,
+   "r:XVE_INST_EXECUTED_XMX_BF16": 0.0,
+   "r:XVE_INST_EXECUTED_XMX_FP16": 0.0,
+   "r:XVE_INST_EXECUTED_XMX_INT2": 0.0,
+   "r:XVE_INST_EXECUTED_XMX_INT4": 0.0,
+   "r:XVE_INST_EXECUTED_XMX_INT8": 0.0,
+   "r:XVE_INST_ISSUED_ALL": 0.0,
+   "r:L3_ATOMIC_ACCESS": 99453870.5027933,
+   "r:L3_HIT": 2253342854.7486033,
+   "r:L3_MISS": 4308502901.1564245,
+   "r:L3_READ": 6131934801.55866,
+   "r:L3_WRITE": 525429054.92178774,
+   "r:COMMAND_PARSER_COMPUTE_ENGINE_DISPATCH_KERNEL_COUNT": 115336.79888268157,
+   "r:COMMAND_PARSER_RENDER_ENGINE_DISPATCH_KERNEL_COUNT": 0.0,
+   "r:COMPRESSOR_INPUT": 0.0,
+   "r:COMPRESSOR_OUTPUT": 0.0,
+   "r:GPU_MEMORY_BYTE_READ": 284175375766.3464,
+   "r:GPU_MEMORY_BYTE_WRITE": 14655221334.256983,
+   "r:TLB_MISS": 18407575.72625698,
+   "g:AvgGpuCoreFrequencyMHz": 2647.7206703910615,
+   "g:ResultUncertainty": 0.0,
+   "g:GPU_BUSY": 99.25087729562382,
+   "g:XVE_ACTIVE": 0.0,
+   "g:XVE_MULTIPLE_PIPE_ACTIVE": 0.0,
+   "g:XVE_PIPE_ALU0_AND_ALU1_ACTIVE": 0.0,
+   "g:XVE_PIPE_ALU0_AND_ALU2_ACTIVE": 0.0,
+   "g:XVE_THREADS_OCCUPANCY_ALL": 0.0,
+   "g:L3_BUSY": 63.60389903715084,
+   "g:L3_INPUT_AVAILABLE": 8.144919464452514,
+   "g:L3_OUTPUT_READY": 4.9810475715288645,
+   "g:L3_STALL": 3.6320726527001863,
+   "g:L3_SUPERQ_FULL": 0.8637216611731844,
+   "g:COMMAND_PARSER_COMPUTE_ENGINE_BUSY": 99.23656470821228,
+   "g:COMMAND_PARSER_RENDER_ENGINE_BUSY": 0.0,
+   "g:GPU_MEMORY_BYTE_READ_RATE": 250.48599829450652,
+   "g:GPU_MEMORY_BYTE_WRITE_RATE": 12.933229335281192,
+   "g:GPU_MEMORY_REQUEST_QUEUE_FULL": 0.0,
+   "g:CoreFrequencyMHz": 2663.9162011173185,
+   "d:XMX per VRAM byte": 0.0,
+   "d:L3 hit rate": 34.29140280721548,
+   "d:L3 stall": 3.6320726527001863,
+   "d:mem queue full": 0.0,
+   "d:kernel dispatches": 115336.79888268157,
+   "d:multi-pipe active": 0.0
+  },
+  "1": {
+   "r:IA_VERTEX": 0.0,
+   "r:GPGPU_THREADGROUP_COUNT": 0.0,
+   "r:ASYNC_GPGPU_THREADGROUP_COUNT": 18262982.793296088,
+   "r:RASTERIZER_SAMPLE_OUTPUT": 0.0,
+   "r:ICACHE_HIT": 38311360335.19553,
+   "r:ICACHE_MISS": 465119117.3184357,
+   "r:XVE_INST_EXECUTED_ALU0_ALL": 57706238547.48603,
+   "r:XVE_INST_EXECUTED_ALU1_ALL": 91344136312.84917,
+   "r:XVE_INST_EXECUTED_ALU2_ALL": 10380277430.167597,
+   "r:XVE_INST_EXECUTED_BARRIER": 345126356.424581,
+   "r:XVE_INST_EXECUTED_BITCONV": 17946467206.70391,
+   "r:XVE_INST_EXECUTED_CONTROL_ALL": 4939796553.072626,
+   "r:XVE_INST_EXECUTED_FP16": 5953855178.770949,
+   "r:XVE_INST_EXECUTED_FP32": 51752381005.58659,
+   "r:XVE_INST_EXECUTED_FP64": 5148745.363128492,
+   "r:XVE_INST_EXECUTED_FP64_2ND": 0.0,
+   "r:XVE_INST_EXECUTED_INT16": 15975989888.268156,
+   "r:XVE_INST_EXECUTED_INT32": 65167896089.385475,
+   "r:XVE_INST_EXECUTED_INT64": 8890296033.519552,
+   "r:XVE_INST_EXECUTED_MATH": 641735351.9553072,
+   "r:XVE_INST_EXECUTED_NONDIVERGENT": 163183038547.48602,
+   "r:XVE_INST_EXECUTED_PREDICATION": 2000968223.4636872,
+   "r:XVE_INST_EXECUTED_SEND_ALL": 15902574748.603352,
+   "r:XVE_INST_EXECUTED_XMX_BF16": 9814175463.687151,
+   "r:XVE_INST_EXECUTED_XMX_FP16": 0.0,
+   "r:XVE_INST_EXECUTED_XMX_INT2": 0.0,
+   "r:XVE_INST_EXECUTED_XMX_INT4": 1179869.6759776536,
+   "r:XVE_INST_EXECUTED_XMX_INT8": 564922632.9608939,
+   "r:XVE_INST_ISSUED_ALL": 164177825698.32404,
+   "r:L3_ATOMIC_ACCESS": 93890793.8547486,
+   "r:L3_HIT": 2037029548.3240223,
+   "r:L3_MISS": 4040864455.1173186,
+   "r:L3_READ": 5693965437.418994,
+   "r:L3_WRITE": 460636896.74860334,
+   "r:COMMAND_PARSER_COMPUTE_ENGINE_DISPATCH_KERNEL_COUNT": 104586.92737430168,
+   "r:COMMAND_PARSER_RENDER_ENGINE_DISPATCH_KERNEL_COUNT": 0.0,
+   "r:COMPRESSOR_INPUT": 0.0,
+   "r:COMPRESSOR_OUTPUT": 0.0,
+   "r:GPU_MEMORY_BYTE_READ": 267434772546.14526,
+   "r:GPU_MEMORY_BYTE_WRITE": 13408042358.167597,
+   "r:TLB_MISS": 18188017.754189946,
+   "g:AvgGpuCoreFrequencyMHz": 2646.717877094972,
+   "g:ResultUncertainty": 0.0,
+   "g:GPU_BUSY": 99.39423230167597,
+   "g:XVE_ACTIVE": 20.69312512104283,
+   "g:XVE_MULTIPLE_PIPE_ACTIVE": 1.7189931061452515,
+   "g:XVE_PIPE_ALU0_AND_ALU1_ACTIVE": 1.2307953240223464,
+   "g:XVE_PIPE_ALU0_AND_ALU2_ACTIVE": 0.16385448324022348,
+   "g:XVE_THREADS_OCCUPANCY_ALL": 45.83431303538175,
+   "g:L3_BUSY": 59.831691506517686,
+   "g:L3_INPUT_AVAILABLE": 7.602149460793297,
+   "g:L3_OUTPUT_READY": 4.564122352785847,
+   "g:L3_STALL": 3.5039417039106144,
+   "g:L3_SUPERQ_FULL": 0.8743672407821229,
+   "g:COMMAND_PARSER_COMPUTE_ENGINE_BUSY": 99.38548910492625,
+   "g:COMMAND_PARSER_RENDER_ENGINE_BUSY": 0.0,
+   "g:GPU_MEMORY_BYTE_READ_RATE": 235.3950469188082,
+   "g:GPU_MEMORY_BYTE_WRITE_RATE": 11.785325461409684,
+   "g:GPU_MEMORY_REQUEST_QUEUE_FULL": 0.0,
+   "g:CoreFrequencyMHz": 2662.7430167597763,
+   "d:prep work / XMX": 15.940295548748836,
+   "d:XMX per VRAM byte": 0.0390800711499934,
+   "d:L3 hit rate": 33.450825018948855,
+   "d:L3 stall": 3.5039417039106144,
+   "d:mem queue full": 0.0,
+   "d:kernel dispatches": 104586.92737430168,
+   "d:barrier share": 0.21014136706589184,
+   "d:memory ops / XMX": 1.5823484723999321,
+   "d:divergent issue": 0.6043289333834431,
+   "d:icache miss": 1.210312153292459,
+   "d:multi-pipe active": 1.7189931061452515
+  }
+ }
+}

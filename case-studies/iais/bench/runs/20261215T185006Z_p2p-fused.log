@@ -1,0 +1,5 @@
+arrival of the peer's payload from the sender's start, card 0, us (median of 64 senders, median rep):
+S   65536  idle        arrival      27714 ticks  (kernel 24.4 us)
+S   65536  under load  arrival      33526 ticks  (kernel 5340.2 us)
+S  131072  idle        arrival      76905 ticks  (kernel 29.0 us)
+S  131072  under load  arrival      71999 ticks  (kernel 5336.6 us)

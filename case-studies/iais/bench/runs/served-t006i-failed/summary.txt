@@ -1,0 +1,12 @@
+== P1 img=iais:1.9.1-l2b4 env= up after 65s
+greedy hash b34d2a81ba5749de
+c1: total 410 t/s, a request 493, 60 done, tokens a chunk 1.01
+c4: total 611 t/s, a request 168, 92 done, tokens a chunk 1.02
+== T1 img=iais:1.9.1-t006 env=B70_T006_PAD=6 up after 600s
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+c1: total 0 t/s, a request 0, 0 done, tokens a chunk 0.00
+c4: total 0 t/s, a request 0, 0 done, tokens a chunk 0.00
+== P2 img=iais:1.9.1-l2b4 env= up after 65s
+greedy hash b34d2a81ba5749de
+c1: total 411 t/s, a request 494, 60 done, tokens a chunk 1.01
+c4: total 612 t/s, a request 168, 92 done, tokens a chunk 1.02

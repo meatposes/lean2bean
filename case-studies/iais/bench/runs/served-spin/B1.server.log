@@ -1,0 +1,665 @@
+spec: auto -> dflash (the DFlash 2 drafter urakozz/Qwen4-35B-A3B-DFlash2-W4A16-g64-AutoRound from the HF cache, made from incoai/Qwen4-35B-A3B-DFlash2 on 2026-12-12)
+sampling defaults: temperature 1.00, top-p 0.95, top-k 20 (generation_config.json; a request's own fields win, "temperature": 0 is greedy)
+card 0: Intel Arc Pro B70 (0xE223), 32 Xe-cores, 256 EUs, 2800 MHz, 32.5 GB, GuC interface 1.46.0
+card 1: Intel Arc Pro B70 (0xE223), 32 Xe-cores, 256 EUs, 2800 MHz, 32.5 GB, GuC interface 1.46.0
+max_len: auto -> 1048576 (the longest whose projected decode stays within 1% of 65536's, never below it; derived ms a token: 65536: 3.06 ms, 131072: 3.06 ms, 262144: 3.06 ms, 524288: 3.06 ms, 1048576: 3.06 ms)
+prefill chunk: 4096 rows (the 4096-row chunk's scratch takes 3.531 GB a card from the experts, 0.218 GB of it while decoding - the rest is lent back between prompts; projected decode 3.06 -> 3.06 ms a token, within 1%; two cards take it whenever both keep an expert cache)
+card 0: resident int8 mixer slabs 0.640 GB at context 1048576
+card 1: resident int8 mixer slabs 0.640 GB at context 1048576
+card 0: resident bf16 and int8 hyper-connection slabs 1.513 GB at context 1048576
+card 1: resident bf16 and int8 hyper-connection slabs 1.513 GB at context 1048576
+layers: all 40, each card half of every layer (--parallel tp); max_len 1048576
+experts: id order (no routing profile in or beside the snapshot); resident a card: f 1.0000 / 1.0000 (cache 11.023 / 10.809 GB)
+host: pinned 56.177 GB (the n-gram table 20.800 + experts 0.000 + the embedding 1.017 + the prefix cache 34.360) of MemAvailable 144.981 GB, 16 GiB kept
+card 0: weights 9.690 GB with every expert half resident, kv 9.799, state + scratch + crossings 1.024, prefill 8.969
+card 1: weights 9.690 GB with every expert half resident, kv 9.799, state + scratch + crossings 1.024, prefill 8.969
+load_qwen4exp: /q/qwen4-35b-a3b/
+  model       qwen4-35b-a3b (Qwen4MoeForConditionalGeneration): 40 of 40 layers, tensor parallel over two cards (the embedding in host RAM), dense int4, hyper-connections int8, routed experts int4 g64; 96220 tensors, 0 unconsumed
+  skipped     by design: 333 visual tensors, 0 bf16 PLE shards, 2333 mtp.* (the head not loaded)
+  card 0      its half of every layer: weights    9689839872 B   9.690 GB + the int8 head's half, 10240 of 10240 experts' halves in VRAM (f 1.000)
+  card 1      its half of every layer: weights    9689839872 B   9.690 GB + the int8 head's half, 10240 of 10240 experts' halves in VRAM (f 1.000)
+  host        the n-gram table 20.800 GB (pointer tables on both cards), the embedding 1.017 GB, the experts' halves 0.000 GB pinned; read/token a card 1.401 GB (derived); load 31.4 s
+  disk        the layers' 18.920 GB read at 1.60 GB/s (4 O_DIRECT readers, one layer ahead); the repack waited 0.3 s for it
+  stages      the files opened 0.5 s, checks 1.8 s, the n-gram table's ranges, the embedding and the tier 5.4 s; the layers 22.8 s: waited for the disk 0.3 s, repacked 21.0 s, then on a thread a card: cut into halves 11.6 / 11.3 s, uploaded 3.1 / 3.3 s, host experts copied 0.0 / 0.0 s; beside them the n-gram table 20.6 s (ranges allocated 3.4 s, rows read 16.2 s = 1.28 GB/s, page tags 0.1 s, 39088 rows compared 0.8 s), waited for after the layers 0.0 s; final mixer, head and MTP head 0.8 s
+DFlash drafter: DFlash2DraftModel, 5 layers, taps 19/23/27/31/35, block 8, int4 (AutoRound, repacked at load 0.3 s), mask row from the target's embedding, 397046784 B, 0.6 s
+DFlash candidate head: int2 g64 copy of the int8 head, top 64 rescored exactly, 0.6 s
+experts: card 0 lends each idle request's own buffers to 0 more experts' halves in all (8 requests; a request takes its own back at its first call)
+experts: card 1 lends each idle request's own buffers to 0 more experts' halves in all (8 requests; a request takes its own back at its first call)
+prefix cache: 32 GiB pinned system RAM (explicit), allocated in 7764 ms
+host memory: prefix cache 34.4 GB (pinned)
+host memory: 34.4 GB can be swapped out under memory pressure (not locked: with two cards the second card cannot copy from locked host memory)
+spec: round costs from the model's table (a verify of 2 / 3 / 4 rows 1.23 / 1.45 / 1.55 plain steps, the draft pass 0.17 a draft), not timed: a request's ids do not depend on the machine's timing
+experts: the host-memory experts read once on both cards in 8 ms
+b70-serve: qwen4-35b-a3b on http://0.0.0.0:8000, max_len 1048576, eos [248046, 248044], Qwen4-35B-A3B (qwen4 chat format), --parallel tp: 8 requests in flight on 896 KV pages of 2048 positions a card, prefill backend l0-int8 (chunk 4096, a group at a time), dflash 7 (a drafter session a request; a step of two K <= 7, of more K <= 7), lm_head int8, kv cache int8
+b70-serve: ready on http://0.0.0.0:8000 - model qwen4-35b-a3b; parallel tp - every layer split over 2 cards, 8 requests on one KV page pool a card (a step of several requests is one batched draft and one verify over all their rows); speculative decoding dflash, K <= 7 adaptive per request; context 1048576 / 1048576 / 1048576 / 1048576 / 1048576 / 1048576 / 1048576 / 1048576 ids per slot; prefix cache 32 GiB of system RAM
+prefix: slot 0 kind cold restart 0 of 32
+request: prompt 32 ids (0 cached, 32 read), first token after 5.01 s = 6 t/s read; 64 ids generated in 0.11 s = 579.2 t/s; context 96 of 1048576 (0 %), slot 0
+prefix: slot 1 kind restore restart 31 of 32
+request: prompt 32 ids (31 cached, 1 read), first token after 0.03 s = 30 t/s read; 64 ids generated in 0.09 s = 734.9 t/s; context 96 of 1048576 (0 %), slot 1
+prefix: slot 2 kind restore restart 31 of 32
+request: prompt 32 ids (31 cached, 1 read), first token after 0.02 s = 49 t/s read; 64 ids generated in 0.13 s = 475.6 t/s; context 96 of 1048576 (0 %), slot 2
+prefix: slot 3 kind cold restart 0 of 62
+request: prompt 62 ids (0 cached, 62 read), first token after 0.08 s = 822 t/s read; 1024 ids generated in 2.21 s = 463.6 t/s; context 1086 of 1048576 (0 %), slot 3
+prefix: slot 4 kind cold restart 0 of 51
+request: prompt 51 ids (0 cached, 51 read), first token after 0.07 s = 698 t/s read; 1024 ids generated in 2.28 s = 448.4 t/s; context 1075 of 1048576 (0 %), slot 4
+prefix: slot 5 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 768 t/s read; 1024 ids generated in 2.81 s = 364.6 t/s; context 1079 of 1048576 (0 %), slot 5
+prefix: slot 6 kind cold restart 0 of 51
+request: prompt 51 ids (0 cached, 51 read), first token after 0.07 s = 702 t/s read; 488 ids generated in 1.45 s = 335.1 t/s; context 539 of 1048576 (0 %), slot 6
+prefix: slot 7 kind cold restart 0 of 78
+request: prompt 78 ids (0 cached, 78 read), first token after 0.07 s = 1083 t/s read; 358 ids generated in 0.66 s = 542.0 t/s; context 436 of 1048576 (0 %), slot 7
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 96 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 64 tokens, 10958.194 ms, 171.2218 ms/token
+dflash: K 7, 8 iterations, 56/56 drafts accepted (1.000), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 0/0/0/8, kept by draft position: 8/8 8/8 8/8 8/8 8/8 8/8 8/8; round ms: draft 1.194, check 0.606, host between rounds 0.067 (7), verify by rows 8: 9.066 (8)
+prefix: slot 0 kind cold restart 0 of 75
+request: prompt 75 ids (0 cached, 75 read), first token after 0.07 s = 1112 t/s read; 395 ids generated in 0.65 s = 604.5 t/s; context 470 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 471 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 396 tokens, 680.171 ms, 1.7176 ms/token
+dflash: K 7, 63 iterations, 333/395 drafts accepted (0.843), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 9/6/7/41, kept by draft position: 62/63 60/62 51/60 47/51 42/44 38/39 33/34; round ms: draft 0.934, check 0.591, host between rounds 0.030 (62), verify by rows 5: 7.596 (9) 6: 8.060 (6) 7: 8.466 (7) 8: 8.820 (41)
+prefix: slot 0 kind cold restart 0 of 70
+request: prompt 70 ids (0 cached, 70 read), first token after 0.07 s = 1040 t/s read; 391 ids generated in 0.86 s = 452.6 t/s; context 461 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 462 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 392 tokens, 890.388 ms, 2.2714 ms/token
+dflash: K 7, 92 iterations, 300/393 drafts accepted (0.763), iterations at K 0/1/2/3: 0/24/0/0, K 4/5/6/7: 31/6/2/29, kept by draft position: 80/92 56/61 49/56 40/49 27/30 24/26 24/24; round ms: draft 0.926, check 0.526, host between rounds 0.025 (91), verify by rows 2: 6.307 (24) 5: 7.538 (31) 6: 8.064 (6) 7: 8.804 (2) 8: 8.928 (29)
+prefix: slot 0 kind cold restart 0 of 54
+request: prompt 54 ids (0 cached, 54 read), first token after 0.07 s = 829 t/s read; 305 ids generated in 0.45 s = 671.0 t/s; context 359 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 360 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 306 tokens, 482.209 ms, 1.5758 ms/token
+dflash: K 7, 43 iterations, 264/282 drafts accepted (0.936), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 3/4/2/34, kept by draft position: 43/43 43/43 42/43 39/42 36/37 32/33 29/30; round ms: draft 0.933, check 0.592, host between rounds 0.037 (42), verify by rows 5: 7.414 (3) 6: 8.135 (4) 7: 8.500 (2) 8: 8.778 (34)
+prefix: slot 0 kind cold restart 0 of 64
+request: prompt 64 ids (0 cached, 64 read), first token after 0.07 s = 962 t/s read; 839 ids generated in 1.88 s = 445.2 t/s; context 903 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 904 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 840 tokens, 1911.814 ms, 2.2760 ms/token
+dflash: K 7, 201 iterations, 639/931 drafts accepted (0.686), iterations at K 0/1/2/3: 0/45/0/0, K 4/5/6/7: 56/14/10/76, kept by draft position: 153/201 115/129 98/115 91/98 74/76 60/63 48/54; round ms: draft 0.922, check 0.534, host between rounds 0.015 (200), verify by rows 2: 6.159 (45) 5: 7.299 (56) 6: 8.027 (14) 7: 8.483 (10) 8: 9.041 (76)
+prefix: slot 0 kind cold restart 0 of 56
+request: prompt 56 ids (0 cached, 56 read), first token after 0.07 s = 843 t/s read; 475 ids generated in 0.85 s = 559.5 t/s; context 531 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 532 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 476 tokens, 875.747 ms, 1.8398 ms/token
+dflash: K 7, 83 iterations, 393/484 drafts accepted (0.812), iterations at K 0/1/2/3: 0/1/0/0, K 4/5/6/7: 17/15/10/40, kept by draft position: 78/83 72/77 67/72 61/67 51/53 36/41 28/29; round ms: draft 0.935, check 0.585, host between rounds 0.016 (82), verify by rows 2: 6.251 (1) 5: 7.536 (17) 6: 8.123 (15) 7: 8.439 (10) 8: 9.076 (40)
+prefix: slot 0 kind cold restart 0 of 51
+request: prompt 51 ids (0 cached, 51 read), first token after 0.07 s = 783 t/s read; 509 ids generated in 2.35 s = 216.3 t/s; context 560 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 561 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 510 tokens, 2378.308 ms, 4.6633 ms/token
+dflash: K 7, 228 iterations, 191/522 drafts accepted (0.366), iterations at K 0/1/2/3: 92/130/0/0, K 4/5/6/7: 98/0/0/0, kept by draft position: 122/228 36/65 22/36 11/22; round ms: draft 0.899, check 0.453, host between rounds 2.185 (227), verify by rows 2: 6.168 (130) 5: 7.414 (98)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 829 t/s read; 493 ids generated in 2.10 s = 233.9 t/s; context 548 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 549 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 494 tokens, 2132.240 ms, 4.3163 ms/token
+dflash: K 7, 218 iterations, 232/647 drafts accepted (0.359), iterations at K 0/1/2/3: 44/75/0/0, K 4/5/6/7: 143/0/0/0, kept by draft position: 130/218 61/94 29/61 12/29; round ms: draft 0.908, check 0.500, host between rounds 1.118 (217), verify by rows 2: 6.218 (75) 5: 7.497 (143)
+prefix: slot 0 kind cold restart 0 of 63
+request: prompt 63 ids (0 cached, 63 read), first token after 0.07 s = 938 t/s read; 1024 ids generated in 2.45 s = 417.0 t/s; context 1087 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2482.403 ms, 2.4242 ms/token
+dflash: K 7, 262 iterations, 762/1166 drafts accepted (0.654), iterations at K 0/1/2/3: 0/38/0/0, K 4/5/6/7: 121/32/13/58, kept by draft position: 212/262 167/194 131/167 107/131 69/75 43/50 33/35; round ms: draft 0.923, check 0.547, host between rounds 0.016 (261), verify by rows 2: 6.251 (38) 5: 7.529 (121) 6: 8.129 (32) 7: 8.612 (13) 8: 9.088 (58)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 794 t/s read; 1024 ids generated in 2.44 s = 418.8 t/s; context 1076 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2472.076 ms, 2.4141 ms/token
+dflash: K 7, 260 iterations, 770/1180 drafts accepted (0.653), iterations at K 0/1/2/3: 0/46/0/0, K 4/5/6/7: 108/16/8/82, kept by draft position: 216/260 150/181 126/150 103/126 70/77 56/63 49/52; round ms: draft 0.924, check 0.544, host between rounds 0.016 (259), verify by rows 2: 6.265 (46) 5: 7.539 (108) 6: 8.068 (16) 7: 8.570 (8) 8: 9.033 (82)
+prefix: slot 0 kind cold restart 0 of 56
+request: prompt 56 ids (0 cached, 56 read), first token after 0.07 s = 840 t/s read; 1024 ids generated in 2.75 s = 372.7 t/s; context 1080 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 1080 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2774.259 ms, 2.7092 ms/token
+dflash: K 7, 299 iterations, 726/1243 drafts accepted (0.584), iterations at K 0/1/2/3: 0/55/0/0, K 4/5/6/7: 145/36/13/50, kept by draft position: 228/299 160/195 118/160 91/118 60/64 39/42 30/32; round ms: draft 0.922, check 0.540, host between rounds 0.017 (298), verify by rows 2: 6.255 (55) 5: 7.537 (145) 6: 8.081 (36) 7: 8.451 (13) 8: 8.975 (50)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 795 t/s read; 663 ids generated in 1.86 s = 355.7 t/s; context 715 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 716 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 664 tokens, 1894.138 ms, 2.8526 ms/token
+dflash: K 7, 206 iterations, 459/792 drafts accepted (0.580), iterations at K 0/1/2/3: 0/40/0/0, K 4/5/6/7: 110/39/2/15, kept by draft position: 155/206 103/130 80/103 65/80 33/37 13/14 10/12; round ms: draft 0.920, check 0.535, host between rounds 0.014 (205), verify by rows 2: 6.246 (40) 5: 7.499 (110) 6: 8.106 (39) 7: 8.410 (2) 8: 9.005 (15)
+prefix: slot 0 kind cold restart 0 of 79
+request: prompt 79 ids (0 cached, 79 read), first token after 0.07 s = 1160 t/s read; 380 ids generated in 0.65 s = 582.7 t/s; context 459 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 17 of its 460 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 381 tokens, 679.628 ms, 1.7838 ms/token
+dflash: K 7, 65 iterations, 317/365 drafts accepted (0.868), iterations at K 0/1/2/3: 0/5/0/0, K 4/5/6/7: 17/3/3/37, kept by draft position: 63/65 55/58 52/55 50/52 36/40 33/35 28/32; round ms: draft 0.934, check 0.571, host between rounds 0.031 (64), verify by rows 2: 6.292 (5) 5: 7.448 (17) 6: 8.249 (3) 7: 8.323 (3) 8: 8.844 (37)
+prefix: slot 0 kind cold restart 0 of 76
+request: prompt 76 ids (0 cached, 76 read), first token after 0.07 s = 1114 t/s read; 370 ids generated in 0.64 s = 573.2 t/s; context 446 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 447 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 371 tokens, 672.565 ms, 1.8128 ms/token
+dflash: K 7, 64 iterations, 308/370 drafts accepted (0.832), iterations at K 0/1/2/3: 0/2/0/0, K 4/5/6/7: 18/5/2/37, kept by draft position: 58/64 53/57 51/53 47/51 36/37 33/34 30/31; round ms: draft 0.921, check 0.586, host between rounds 0.032 (63), verify by rows 2: 6.232 (2) 5: 7.426 (18) 6: 7.868 (5) 7: 8.194 (2) 8: 8.858 (37)
+prefix: slot 0 kind cold restart 0 of 71
+request: prompt 71 ids (0 cached, 71 read), first token after 0.07 s = 1044 t/s read; 346 ids generated in 0.75 s = 458.1 t/s; context 417 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 418 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 347 tokens, 781.892 ms, 2.2533 ms/token
+dflash: K 7, 78 iterations, 270/365 drafts accepted (0.740), iterations at K 0/1/2/3: 0/11/0/0, K 4/5/6/7: 32/8/3/24, kept by draft position: 66/78 51/58 48/51 40/48 25/27 21/22 19/20; round ms: draft 0.929, check 0.556, host between rounds 0.035 (77), verify by rows 2: 6.265 (11) 5: 7.649 (32) 6: 8.092 (8) 7: 8.411 (3) 8: 8.963 (24)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.06 s = 847 t/s read; 340 ids generated in 0.52 s = 650.1 t/s; context 395 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 396 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 341 tokens, 550.565 ms, 1.6146 ms/token
+dflash: K 7, 50 iterations, 292/323 drafts accepted (0.904), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 6/3/3/38, kept by draft position: 49/50 48/49 46/48 43/46 39/41 35/38 32/33; round ms: draft 0.922, check 0.598, host between rounds 0.040 (49), verify by rows 5: 7.551 (6) 6: 7.966 (3) 7: 8.521 (3) 8: 8.763 (38)
+prefix: slot 0 kind cold restart 0 of 65
+request: prompt 65 ids (0 cached, 65 read), first token after 0.07 s = 977 t/s read; 619 ids generated in 1.56 s = 396.8 t/s; context 684 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 685 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 620 tokens, 1585.889 ms, 2.5579 ms/token
+dflash: K 7, 170 iterations, 451/713 drafts accepted (0.633), iterations at K 0/1/2/3: 0/55/0/0, K 4/5/6/7: 31/24/6/54, kept by draft position: 107/170 83/93 74/83 67/74 51/54 38/39 31/34; round ms: draft 0.918, check 0.515, host between rounds 0.014 (169), verify by rows 2: 6.183 (55) 5: 7.343 (31) 6: 8.057 (24) 7: 8.412 (6) 8: 8.957 (54)
+prefix: slot 0 kind cold restart 0 of 57
+request: prompt 57 ids (0 cached, 57 read), first token after 0.07 s = 865 t/s read; 427 ids generated in 0.77 s = 555.2 t/s; context 484 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 485 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 428 tokens, 796.102 ms, 1.8601 ms/token
+dflash: K 7, 75 iterations, 354/439 drafts accepted (0.806), iterations at K 0/1/2/3: 0/2/0/0, K 4/5/6/7: 15/10/9/39, kept by draft position: 72/75 64/70 57/64 51/57 48/49 36/40 26/28; round ms: draft 0.932, check 0.583, host between rounds 0.019 (74), verify by rows 2: 6.414 (2) 5: 7.558 (15) 6: 8.061 (10) 7: 8.531 (9) 8: 9.051 (39)
+prefix: slot 0 kind cold restart 0 of 51
+request: prompt 51 ids (0 cached, 51 read), first token after 0.06 s = 786 t/s read; 538 ids generated in 2.53 s = 212.1 t/s; context 589 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 590 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 539 tokens, 2560.664 ms, 4.7508 ms/token
+dflash: K 7, 265 iterations, 215/713 drafts accepted (0.302), iterations at K 0/1/2/3: 60/116/0/0, K 4/5/6/7: 148/1/0/0, kept by draft position: 151/265 44/90 16/44 4/16; round ms: draft 0.907, check 0.482, host between rounds 1.236 (264), verify by rows 2: 6.176 (116) 5: 7.414 (148) 6: 7.736 (1)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 828 t/s read; 416 ids generated in 1.62 s = 256.0 t/s; context 471 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 472 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 417 tokens, 1649.996 ms, 3.9568 ms/token
+dflash: K 7, 191 iterations, 227/531 drafts accepted (0.427), iterations at K 0/1/2/3: 0/78/0/0, K 4/5/6/7: 112/1/0/0, kept by draft position: 124/191 56/81 30/56 17/30; round ms: draft 0.912, check 0.489, host between rounds 0.027 (190), verify by rows 2: 6.231 (78) 5: 7.485 (112) 6: 8.311 (1)
+prefix: slot 0 kind cold restart 0 of 63
+request: prompt 63 ids (0 cached, 63 read), first token after 0.07 s = 934 t/s read; 1024 ids generated in 2.16 s = 474.3 t/s; context 1087 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2185.129 ms, 2.1339 ms/token
+dflash: K 7, 225 iterations, 805/1089 drafts accepted (0.739), iterations at K 0/1/2/3: 0/33/0/0, K 4/5/6/7: 81/19/7/85, kept by draft position: 187/225 147/165 130/147 120/130 87/93 72/77 62/67; round ms: draft 0.929, check 0.551, host between rounds 0.021 (224), verify by rows 2: 6.257 (33) 5: 7.556 (81) 6: 8.102 (19) 7: 8.396 (7) 8: 9.080 (85)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 799 t/s read; 1024 ids generated in 2.42 s = 423.4 t/s; context 1076 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2449.406 ms, 2.3920 ms/token
+dflash: K 7, 255 iterations, 773/1178 drafts accepted (0.656), iterations at K 0/1/2/3: 0/41/0/0, K 4/5/6/7: 102/19/17/76, kept by draft position: 205/255 152/183 125/152 103/125 77/80 62/69 49/51; round ms: draft 0.926, check 0.563, host between rounds 0.025 (254), verify by rows 2: 6.268 (41) 5: 7.538 (102) 6: 8.154 (19) 7: 8.566 (17) 8: 9.036 (76)
+prefix: slot 0 kind cold restart 0 of 56
+request: prompt 56 ids (0 cached, 56 read), first token after 0.07 s = 787 t/s read; 1024 ids generated in 2.81 s = 363.6 t/s; context 1080 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 1080 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2847.985 ms, 2.7812 ms/token
+dflash: K 7, 305 iterations, 719/1261 drafts accepted (0.570), iterations at K 0/1/2/3: 0/35/0/0, K 4/5/6/7: 171/71/9/19, kept by draft position: 246/305 183/225 125/183 96/125 47/62 14/15 8/9; round ms: draft 0.924, check 0.572, host between rounds 0.022 (304), verify by rows 2: 6.286 (35) 5: 7.559 (171) 6: 8.080 (71) 7: 8.436 (9) 8: 9.009 (19)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 724 t/s read; 640 ids generated in 1.63 s = 393.1 t/s; context 692 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 693 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 641 tokens, 1656.042 ms, 2.5835 ms/token
+dflash: K 7, 176 iterations, 465/720 drafts accepted (0.646), iterations at K 0/1/2/3: 0/29/0/0, K 4/5/6/7: 98/20/4/25, kept by draft position: 139/176 106/120 82/106 62/82 38/39 22/26 16/19; round ms: draft 0.928, check 0.563, host between rounds 0.023 (175), verify by rows 2: 6.281 (29) 5: 7.546 (98) 6: 8.084 (20) 7: 8.510 (4) 8: 9.031 (25)
+prefix: slot 0 kind cold restart 0 of 79
+request: prompt 79 ids (0 cached, 79 read), first token after 0.07 s = 1135 t/s read; 261 ids generated in 0.43 s = 607.1 t/s; context 340 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 17 of its 341 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 262 tokens, 457.876 ms, 1.7476 ms/token
+dflash: K 7, 41 iterations, 222/260 drafts accepted (0.854), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 6/3/3/29, kept by draft position: 39/41 38/39 35/38 33/35 29/30 25/26 23/23; round ms: draft 0.921, check 0.609, host between rounds 0.034 (40), verify by rows 5: 7.400 (6) 6: 7.922 (3) 7: 8.389 (3) 8: 8.784 (29)
+prefix: slot 0 kind cold restart 0 of 76
+request: prompt 76 ids (0 cached, 76 read), first token after 0.07 s = 1104 t/s read; 375 ids generated in 0.64 s = 580.7 t/s; context 451 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 452 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 376 tokens, 674.823 ms, 1.7947 ms/token
+dflash: K 7, 63 iterations, 313/390 drafts accepted (0.803), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 13/5/2/43, kept by draft position: 59/63 55/59 53/55 48/53 37/41 32/33 29/30; round ms: draft 0.921, check 0.610, host between rounds 0.033 (62), verify by rows 5: 7.538 (13) 6: 7.846 (5) 7: 8.287 (2) 8: 8.736 (43)
+prefix: slot 0 kind cold restart 0 of 71
+request: prompt 71 ids (0 cached, 71 read), first token after 0.07 s = 1019 t/s read; 286 ids generated in 0.62 s = 462.0 t/s; context 357 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 358 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 287 tokens, 648.046 ms, 2.2580 ms/token
+dflash: K 7, 63 iterations, 224/313 drafts accepted (0.716), iterations at K 0/1/2/3: 0/10/0/0, K 4/5/6/7: 19/3/5/26, kept by draft position: 55/63 40/46 35/40 31/35 25/26 21/23 17/17; round ms: draft 0.929, check 0.567, host between rounds 0.028 (62), verify by rows 2: 6.257 (10) 5: 7.567 (19) 6: 7.942 (3) 7: 8.518 (5) 8: 8.924 (26)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 805 t/s read; 344 ids generated in 0.56 s = 617.0 t/s; context 399 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 400 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 345 tokens, 588.059 ms, 1.7045 ms/token
+dflash: K 7, 55 iterations, 290/314 drafts accepted (0.924), iterations at K 0/1/2/3: 0/5/0/0, K 4/5/6/7: 10/4/3/33, kept by draft position: 52/55 47/48 46/47 43/46 37/38 34/34 31/31; round ms: draft 0.922, check 0.590, host between rounds 0.040 (54), verify by rows 2: 6.269 (5) 5: 7.434 (10) 6: 8.223 (4) 7: 8.372 (3) 8: 8.816 (33)
+prefix: slot 0 kind cold restart 0 of 65
+request: prompt 65 ids (0 cached, 65 read), first token after 0.07 s = 925 t/s read; 777 ids generated in 1.86 s = 416.2 t/s; context 842 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 843 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 778 tokens, 1894.710 ms, 2.4354 ms/token
+dflash: K 7, 196 iterations, 583/933 drafts accepted (0.625), iterations at K 0/1/2/3: 0/38/0/0, K 4/5/6/7: 61/12/4/81, kept by draft position: 137/196 104/118 95/104 86/95 64/66 53/55 44/51; round ms: draft 0.928, check 0.558, host between rounds 0.022 (195), verify by rows 2: 6.213 (38) 5: 7.429 (61) 6: 8.088 (12) 7: 8.505 (4) 8: 9.034 (81)
+prefix: slot 0 kind cold restart 0 of 57
+request: prompt 57 ids (0 cached, 57 read), first token after 0.07 s = 831 t/s read; 437 ids generated in 0.79 s = 551.8 t/s; context 494 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 495 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 438 tokens, 820.678 ms, 1.8737 ms/token
+dflash: K 7, 77 iterations, 362/455 drafts accepted (0.796), iterations at K 0/1/2/3: 0/2/0/0, K 4/5/6/7: 13/14/5/43, kept by draft position: 74/77 68/72 59/68 51/59 46/48 34/37 30/31; round ms: draft 0.926, check 0.600, host between rounds 0.024 (76), verify by rows 2: 6.253 (2) 5: 7.552 (13) 6: 8.119 (14) 7: 8.662 (5) 8: 9.002 (43)
+prefix: slot 0 kind cold restart 0 of 51
+request: prompt 51 ids (0 cached, 51 read), first token after 0.07 s = 767 t/s read; 523 ids generated in 2.43 s = 214.7 t/s; context 574 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 575 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 524 tokens, 2460.813 ms, 4.6962 ms/token
+dflash: K 7, 250 iterations, 206/625 drafts accepted (0.330), iterations at K 0/1/2/3: 68/125/0/0, K 4/5/6/7: 125/0/0/0, kept by draft position: 135/250 51/78 15/51 5/15; round ms: draft 0.903, check 0.477, host between rounds 1.477 (249), verify by rows 2: 6.176 (125) 5: 7.441 (125)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 823 t/s read; 490 ids generated in 1.98 s = 247.3 t/s; context 545 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 546 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 491 tokens, 2008.400 ms, 4.0904 ms/token
+dflash: K 7, 231 iterations, 261/672 drafts accepted (0.388), iterations at K 0/1/2/3: 0/84/0/0, K 4/5/6/7: 147/0/0/0, kept by draft position: 139/231 68/100 35/68 19/35; round ms: draft 0.914, check 0.510, host between rounds 0.044 (230), verify by rows 2: 6.240 (84) 5: 7.474 (147)
+prefix: slot 0 kind cold restart 0 of 63
+request: prompt 63 ids (0 cached, 63 read), first token after 0.07 s = 896 t/s read; 1024 ids generated in 2.23 s = 459.0 t/s; context 1087 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2259.803 ms, 2.2068 ms/token
+dflash: K 7, 231 iterations, 795/1112 drafts accepted (0.715), iterations at K 0/1/2/3: 0/35/0/0, K 4/5/6/7: 75/28/14/79, kept by draft position: 184/231 146/169 137/146 117/137 87/94 67/75 57/60; round ms: draft 0.935, check 0.569, host between rounds 0.027 (230), verify by rows 2: 6.285 (35) 5: 7.525 (75) 6: 8.146 (28) 7: 8.654 (14) 8: 9.168 (79)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 766 t/s read; 1024 ids generated in 2.29 s = 447.6 t/s; context 1076 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2315.517 ms, 2.2612 ms/token
+dflash: K 7, 243 iterations, 781/1096 drafts accepted (0.713), iterations at K 0/1/2/3: 0/42/0/0, K 4/5/6/7: 100/22/9/70, kept by draft position: 203/243 157/175 127/157 111/127 75/84 60/61 48/54; round ms: draft 0.924, check 0.557, host between rounds 0.021 (242), verify by rows 2: 6.282 (42) 5: 7.538 (100) 6: 8.071 (22) 7: 8.569 (9) 8: 9.036 (70)
+prefix: slot 0 kind cold restart 0 of 56
+request: prompt 56 ids (0 cached, 56 read), first token after 0.07 s = 839 t/s read; 1024 ids generated in 3.00 s = 341.5 t/s; context 1080 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 1080 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 3025.217 ms, 2.9543 ms/token
+dflash: K 7, 332 iterations, 692/1278 drafts accepted (0.541), iterations at K 0/1/2/3: 0/67/0/0, K 4/5/6/7: 183/41/13/28, kept by draft position: 243/332 162/202 121/162 91/121 41/47 18/22 16/16; round ms: draft 0.914, check 0.545, host between rounds 0.018 (331), verify by rows 2: 6.265 (67) 5: 7.527 (183) 6: 8.094 (41) 7: 8.376 (13) 8: 8.948 (28)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 777 t/s read; 685 ids generated in 2.01 s = 340.8 t/s; context 737 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 738 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 686 tokens, 2037.839 ms, 2.9706 ms/token
+dflash: K 7, 221 iterations, 462/811 drafts accepted (0.570), iterations at K 0/1/2/3: 4/52/0/0, K 4/5/6/7: 126/20/6/17, kept by draft position: 164/221 111/139 79/111 52/79 26/31 18/19 12/14; round ms: draft 0.924, check 0.544, host between rounds 0.116 (220), verify by rows 2: 6.258 (52) 5: 7.540 (126) 6: 8.042 (20) 7: 8.439 (6) 8: 9.037 (17)
+prefix: slot 0 kind cold restart 0 of 79
+request: prompt 79 ids (0 cached, 79 read), first token after 0.07 s = 1122 t/s read; 265 ids generated in 0.42 s = 625.8 t/s; context 344 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 17 of its 345 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 266 tokens, 451.608 ms, 1.6978 ms/token
+dflash: K 7, 40 iterations, 227/257 drafts accepted (0.883), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 3/4/6/27, kept by draft position: 39/40 38/39 35/38 33/35 33/33 27/31 22/23; round ms: draft 0.927, check 0.610, host between rounds 0.030 (39), verify by rows 5: 7.354 (3) 6: 7.996 (4) 7: 8.246 (6) 8: 8.874 (27)
+prefix: slot 0 kind cold restart 0 of 76
+request: prompt 76 ids (0 cached, 76 read), first token after 0.07 s = 1112 t/s read; 444 ids generated in 0.77 s = 576.3 t/s; context 520 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 521 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 445 tokens, 798.312 ms, 1.7940 ms/token
+dflash: K 7, 76 iterations, 370/458 drafts accepted (0.808), iterations at K 0/1/2/3: 0/3/0/0, K 4/5/6/7: 13/6/5/49, kept by draft position: 69/76 66/68 61/66 55/61 45/50 40/42 34/39; round ms: draft 0.921, check 0.594, host between rounds 0.029 (75), verify by rows 2: 6.221 (3) 5: 7.442 (13) 6: 8.033 (6) 7: 8.317 (5) 8: 8.783 (49)
+prefix: slot 0 kind cold restart 0 of 71
+request: prompt 71 ids (0 cached, 71 read), first token after 0.07 s = 1038 t/s read; 299 ids generated in 0.60 s = 494.4 t/s; context 370 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 371 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 300 tokens, 632.262 ms, 2.1075 ms/token
+dflash: K 7, 60 iterations, 241/330 drafts accepted (0.730), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 25/6/3/26, kept by draft position: 53/60 49/53 40/49 37/40 24/28 21/22 17/18; round ms: draft 0.927, check 0.595, host between rounds 0.030 (59), verify by rows 5: 7.551 (25) 6: 8.010 (6) 7: 8.372 (3) 8: 8.913 (26)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 835 t/s read; 333 ids generated in 0.53 s = 631.6 t/s; context 388 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 389 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 334 tokens, 555.163 ms, 1.6622 ms/token
+dflash: K 7, 51 iterations, 284/319 drafts accepted (0.890), iterations at K 0/1/2/3: 0/2/0/0, K 4/5/6/7: 5/4/3/37, kept by draft position: 47/51 46/46 45/46 43/45 39/40 34/37 30/32; round ms: draft 0.917, check 0.596, host between rounds 0.032 (50), verify by rows 2: 6.176 (2) 5: 7.535 (5) 6: 8.075 (4) 7: 8.452 (3) 8: 8.742 (37)
+prefix: slot 0 kind cold restart 0 of 65
+request: prompt 65 ids (0 cached, 65 read), first token after 0.07 s = 978 t/s read; 829 ids generated in 1.84 s = 448.9 t/s; context 894 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 895 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 830 tokens, 1876.799 ms, 2.2612 ms/token
+dflash: K 7, 197 iterations, 634/894 drafts accepted (0.709), iterations at K 0/1/2/3: 0/47/0/0, K 4/5/6/7: 58/9/11/72, kept by draft position: 150/197 119/131 97/119 83/97 69/73 64/65 52/55; round ms: draft 0.923, check 0.551, host between rounds 0.025 (196), verify by rows 2: 6.195 (47) 5: 7.347 (58) 6: 8.036 (9) 7: 8.451 (11) 8: 9.006 (72)
+prefix: slot 0 kind cold restart 0 of 57
+request: prompt 57 ids (0 cached, 57 read), first token after 0.07 s = 776 t/s read; 586 ids generated in 1.09 s = 537.6 t/s; context 643 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 644 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 587 tokens, 1122.484 ms, 1.9122 ms/token
+dflash: K 7, 108 iterations, 480/603 drafts accepted (0.796), iterations at K 0/1/2/3: 0/5/0/0, K 4/5/6/7: 29/13/10/51, kept by draft position: 101/108 90/98 83/90 69/83 57/61 42/48 38/38; round ms: draft 0.929, check 0.604, host between rounds 0.033 (107), verify by rows 2: 6.192 (5) 5: 7.526 (29) 6: 8.187 (13) 7: 8.441 (10) 8: 9.034 (51)
+prefix: slot 0 kind cold restart 0 of 51
+request: prompt 51 ids (0 cached, 51 read), first token after 0.07 s = 718 t/s read; 496 ids generated in 2.35 s = 211.0 t/s; context 547 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 548 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 497 tokens, 2380.650 ms, 4.7900 ms/token
+dflash: K 7, 256 iterations, 202/664 drafts accepted (0.304), iterations at K 0/1/2/3: 40/120/0/0, K 4/5/6/7: 136/0/0/0, kept by draft position: 143/256 41/73 12/41 6/12; round ms: draft 0.906, check 0.488, host between rounds 0.866 (255), verify by rows 2: 6.189 (120) 5: 7.425 (136)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 802 t/s read; 648 ids generated in 2.52 s = 257.0 t/s; context 703 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 704 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 649 tokens, 2550.136 ms, 3.9293 ms/token
+dflash: K 7, 292 iterations, 349/829 drafts accepted (0.421), iterations at K 0/1/2/3: 8/113/0/0, K 4/5/6/7: 179/0/0/0, kept by draft position: 184/292 90/127 49/90 26/49; round ms: draft 0.908, check 0.492, host between rounds 0.180 (291), verify by rows 2: 6.207 (113) 5: 7.483 (179)
+prefix: slot 0 kind cold restart 0 of 63
+request: prompt 63 ids (0 cached, 63 read), first token after 0.07 s = 887 t/s read; 1024 ids generated in 2.56 s = 399.3 t/s; context 1087 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2593.930 ms, 2.5331 ms/token
+dflash: K 7, 278 iterations, 746/1158 drafts accepted (0.644), iterations at K 0/1/2/3: 0/57/0/0, K 4/5/6/7: 116/42/14/49, kept by draft position: 215/278 163/182 136/163 99/136 66/74 39/42 28/31; round ms: draft 0.917, check 0.536, host between rounds 0.019 (277), verify by rows 2: 6.259 (57) 5: 7.544 (116) 6: 8.114 (42) 7: 8.519 (14) 8: 9.076 (49)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 736 t/s read; 1024 ids generated in 2.27 s = 451.2 t/s; context 1076 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2300.537 ms, 2.2466 ms/token
+dflash: K 7, 237 iterations, 792/1139 drafts accepted (0.695), iterations at K 0/1/2/3: 0/29/0/0, K 4/5/6/7: 95/23/15/75, kept by draft position: 200/237 162/179 131/162 104/131 78/86 64/67 53/58; round ms: draft 0.932, check 0.574, host between rounds 0.024 (236), verify by rows 2: 6.275 (29) 5: 7.545 (95) 6: 8.109 (23) 7: 8.555 (15) 8: 9.001 (75)
+prefix: slot 0 kind cold restart 0 of 56
+request: prompt 56 ids (0 cached, 56 read), first token after 0.07 s = 802 t/s read; 1024 ids generated in 2.88 s = 355.8 t/s; context 1080 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 1080 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2910.542 ms, 2.8423 ms/token
+dflash: K 7, 316 iterations, 709/1246 drafts accepted (0.569), iterations at K 0/1/2/3: 0/58/0/0, K 4/5/6/7: 176/38/14/30, kept by draft position: 242/316 172/210 128/172 91/128 46/53 19/23 11/15; round ms: draft 0.929, check 0.550, host between rounds 0.019 (315), verify by rows 2: 6.276 (58) 5: 7.529 (176) 6: 8.088 (38) 7: 8.491 (14) 8: 8.999 (30)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 716 t/s read; 504 ids generated in 1.39 s = 361.2 t/s; context 556 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 557 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 505 tokens, 1423.479 ms, 2.8188 ms/token
+dflash: K 7, 154 iterations, 352/585 drafts accepted (0.602), iterations at K 0/1/2/3: 0/32/0/0, K 4/5/6/7: 87/18/4/13, kept by draft position: 115/154 85/103 66/85 49/66 18/23 11/11 8/10; round ms: draft 0.916, check 0.541, host between rounds 0.017 (153), verify by rows 2: 6.271 (32) 5: 7.483 (87) 6: 8.187 (18) 7: 8.314 (4) 8: 9.020 (13)
+prefix: slot 0 kind cold restart 0 of 79
+request: prompt 79 ids (0 cached, 79 read), first token after 0.07 s = 1126 t/s read; 249 ids generated in 0.37 s = 670.3 t/s; context 328 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 17 of its 329 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 250 tokens, 400.705 ms, 1.6028 ms/token
+dflash: K 7, 35 iterations, 216/229 drafts accepted (0.943), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 3/3/1/28, kept by draft position: 34/35 34/34 34/34 32/34 30/30 27/28 25/26; round ms: draft 0.920, check 0.608, host between rounds 0.027 (34), verify by rows 5: 7.547 (3) 6: 7.902 (3) 7: 8.542 (1) 8: 8.747 (28)
+prefix: slot 0 kind cold restart 0 of 76
+request: prompt 76 ids (0 cached, 76 read), first token after 0.07 s = 1082 t/s read; 379 ids generated in 0.64 s = 589.1 t/s; context 455 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 456 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 380 tokens, 672.365 ms, 1.7694 ms/token
+dflash: K 7, 64 iterations, 316/367 drafts accepted (0.861), iterations at K 0/1/2/3: 0/5/0/0, K 4/5/6/7: 12/6/3/38, kept by draft position: 61/64 55/56 50/55 48/50 40/43 32/35 30/32; round ms: draft 0.935, check 0.586, host between rounds 0.029 (63), verify by rows 2: 6.379 (5) 5: 7.467 (12) 6: 7.814 (6) 7: 8.150 (3) 8: 8.780 (38)
+prefix: slot 0 kind cold restart 0 of 71
+request: prompt 71 ids (0 cached, 71 read), first token after 0.07 s = 1017 t/s read; 321 ids generated in 0.70 s = 458.4 t/s; context 392 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 393 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 322 tokens, 728.877 ms, 2.2636 ms/token
+dflash: K 7, 72 iterations, 250/351 drafts accepted (0.712), iterations at K 0/1/2/3: 0/8/0/0, K 4/5/6/7: 31/6/0/27, kept by draft position: 61/72 43/54 39/43 35/39 28/29 22/23 22/22; round ms: draft 0.919, check 0.570, host between rounds 0.024 (71), verify by rows 2: 6.300 (8) 5: 7.538 (31) 6: 8.110 (6) 8: 8.898 (27)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 809 t/s read; 330 ids generated in 0.52 s = 637.2 t/s; context 385 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 386 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 331 tokens, 545.779 ms, 1.6489 ms/token
+dflash: K 7, 50 iterations, 282/313 drafts accepted (0.901), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 10/2/3/35, kept by draft position: 48/50 46/48 45/46 43/45 37/37 32/35 31/31; round ms: draft 0.920, check 0.603, host between rounds 0.042 (49), verify by rows 5: 7.499 (10) 6: 8.201 (2) 7: 8.675 (3) 8: 8.714 (35)
+prefix: slot 0 kind cold restart 0 of 65
+request: prompt 65 ids (0 cached, 65 read), first token after 0.07 s = 980 t/s read; 671 ids generated in 1.51 s = 443.0 t/s; context 736 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 737 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 672 tokens, 1541.457 ms, 2.2938 ms/token
+dflash: K 7, 161 iterations, 512/750 drafts accepted (0.683), iterations at K 0/1/2/3: 0/40/0/0, K 4/5/6/7: 37/10/6/68, kept by draft position: 123/161 93/107 75/93 67/75 56/57 50/50 48/48; round ms: draft 0.915, check 0.532, host between rounds 0.017 (160), verify by rows 2: 6.180 (40) 5: 7.320 (37) 6: 7.933 (10) 7: 8.350 (6) 8: 9.009 (68)
+prefix: slot 0 kind cold restart 0 of 57
+request: prompt 57 ids (0 cached, 57 read), first token after 0.07 s = 852 t/s read; 437 ids generated in 0.80 s = 548.3 t/s; context 494 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 495 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 438 tokens, 823.598 ms, 1.8804 ms/token
+dflash: K 7, 78 iterations, 361/457 drafts accepted (0.790), iterations at K 0/1/2/3: 0/1/0/0, K 4/5/6/7: 20/8/7/42, kept by draft position: 75/78 68/74 62/68 52/62 43/46 33/38 28/28; round ms: draft 0.922, check 0.587, host between rounds 0.020 (77), verify by rows 2: 6.396 (1) 5: 7.541 (20) 6: 8.075 (8) 7: 8.415 (7) 8: 9.038 (42)
+prefix: slot 0 kind cold restart 0 of 51
+request: prompt 51 ids (0 cached, 51 read), first token after 0.06 s = 786 t/s read; 600 ids generated in 2.96 s = 202.0 t/s; context 651 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 652 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 601 tokens, 2993.763 ms, 4.9813 ms/token
+dflash: K 7, 266 iterations, 187/618 drafts accepted (0.303), iterations at K 0/1/2/3: 148/149/0/0, K 4/5/6/7: 116/1/0/0, kept by draft position: 135/266 35/68 12/35 5/12; round ms: draft 0.899, check 0.461, host between rounds 2.946 (265), verify by rows 2: 6.184 (149) 5: 7.380 (116) 6: 7.729 (1)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 832 t/s read; 688 ids generated in 2.70 s = 254.1 t/s; context 743 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 744 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 689 tokens, 2731.597 ms, 3.9646 ms/token
+dflash: K 7, 322 iterations, 367/865 drafts accepted (0.424), iterations at K 0/1/2/3: 0/141/0/0, K 4/5/6/7: 181/0/0/0, kept by draft position: 203/322 87/131 49/87 28/49; round ms: draft 0.901, check 0.482, host between rounds 0.031 (321), verify by rows 2: 6.217 (141) 5: 7.488 (181)
+prefix: slot 0 kind cold restart 0 of 63
+request: prompt 63 ids (0 cached, 63 read), first token after 0.07 s = 935 t/s read; 1024 ids generated in 2.26 s = 452.7 t/s; context 1087 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2288.534 ms, 2.2349 ms/token
+dflash: K 7, 236 iterations, 790/1131 drafts accepted (0.698), iterations at K 0/1/2/3: 0/27/0/0, K 4/5/6/7: 93/33/14/69, kept by draft position: 180/236 154/170 132/154 116/132 89/93 66/68 53/58; round ms: draft 0.933, check 0.558, host between rounds 0.022 (235), verify by rows 2: 6.261 (27) 5: 7.538 (93) 6: 8.009 (33) 7: 8.522 (14) 8: 9.169 (69)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.07 s = 790 t/s read; 1024 ids generated in 2.39 s = 428.6 t/s; context 1076 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 1024 tokens, 2414.733 ms, 2.3581 ms/token
+dflash: K 7, 256 iterations, 768/1139 drafts accepted (0.674), iterations at K 0/1/2/3: 0/49/0/0, K 4/5/6/7: 104/14/19/70, kept by draft position: 208/256 157/183 127/157 108/127 65/70 56/60 47/50; round ms: draft 0.920, check 0.541, host between rounds 0.021 (255), verify by rows 2: 6.240 (49) 5: 7.488 (104) 6: 8.041 (14) 7: 8.569 (19) 8: 9.018 (70)
+prefix: slot 0 kind cold restart 0 of 56
+request: prompt 56 ids (0 cached, 56 read), first token after 0.07 s = 850 t/s read; 711 ids generated in 2.02 s = 352.3 t/s; context 767 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 768 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 712 tokens, 2044.950 ms, 2.8721 ms/token
+dflash: K 7, 223 iterations, 489/865 drafts accepted (0.565), iterations at K 0/1/2/3: 0/43/0/0, K 4/5/6/7: 132/16/10/22, kept by draft position: 170/223 113/144 83/113 66/83 28/30 18/21 11/13; round ms: draft 0.929, check 0.535, host between rounds 0.021 (222), verify by rows 2: 6.227 (43) 5: 7.493 (132) 6: 8.016 (16) 7: 8.504 (10) 8: 9.016 (22)
+prefix: slot 0 kind cold restart 0 of 52
+request: prompt 52 ids (0 cached, 52 read), first token after 0.06 s = 803 t/s read; 596 ids generated in 1.74 s = 341.6 t/s; context 648 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 649 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 597 tokens, 1770.147 ms, 2.9651 ms/token
+dflash: K 7, 194 iterations, 404/719 drafts accepted (0.562), iterations at K 0/1/2/3: 0/50/0/0, K 4/5/6/7: 95/25/4/20, kept by draft position: 140/194 93/110 73/93 47/73 25/31 14/17 12/12; round ms: draft 0.917, check 0.523, host between rounds 0.017 (193), verify by rows 2: 6.261 (50) 5: 7.532 (95) 6: 8.102 (25) 7: 8.341 (4) 8: 8.943 (20)
+prefix: slot 0 kind cold restart 0 of 79
+request: prompt 79 ids (0 cached, 79 read), first token after 0.07 s = 1161 t/s read; 303 ids generated in 0.43 s = 697.5 t/s; context 382 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 17 of its 383 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 304 tokens, 461.078 ms, 1.5167 ms/token
+dflash: K 7, 41 iterations, 264/272 drafts accepted (0.971), iterations at K 0/1/2/3: 0/0/0/0, K 4/5/6/7: 3/2/2/34, kept by draft position: 41/41 41/41 40/41 40/40 36/38 34/34 32/32; round ms: draft 0.923, check 0.595, host between rounds 0.032 (40), verify by rows 5: 7.436 (3) 6: 8.260 (2) 7: 8.243 (2) 8: 8.771 (34)
+prefix: slot 0 kind cold restart 0 of 76
+request: prompt 76 ids (0 cached, 76 read), first token after 0.07 s = 1131 t/s read; 372 ids generated in 0.65 s = 575.0 t/s; context 448 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 449 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 373 tokens, 674.680 ms, 1.8088 ms/token
+dflash: K 7, 64 iterations, 310/381 drafts accepted (0.814), iterations at K 0/1/2/3: 0/1/0/0, K 4/5/6/7: 14/8/3/38, kept by draft position: 59/64 53/58 50/53 48/50 39/41 32/34 29/31; round ms: draft 0.922, check 0.586, host between rounds 0.024 (63), verify by rows 2: 6.101 (1) 5: 7.373 (14) 6: 7.904 (8) 7: 8.311 (3) 8: 8.783 (38)
+prefix: slot 0 kind cold restart 0 of 71
+request: prompt 71 ids (0 cached, 71 read), first token after 0.07 s = 1039 t/s read; 348 ids generated in 0.71 s = 488.3 t/s; context 419 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 420 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 349 tokens, 739.088 ms, 2.1177 ms/token
+dflash: K 7, 73 iterations, 277/362 drafts accepted (0.765), iterations at K 0/1/2/3: 0/8/0/0, K 4/5/6/7: 30/4/3/28, kept by draft position: 64/73 51/58 44/51 38/44 30/30 26/28 24/25; round ms: draft 0.925, check 0.562, host between rounds 0.032 (72), verify by rows 2: 6.277 (8) 5: 7.522 (30) 6: 8.153 (4) 7: 8.411 (3) 8: 8.936 (28)
+prefix: slot 0 kind cold restart 0 of 55
+request: prompt 55 ids (0 cached, 55 read), first token after 0.07 s = 845 t/s read; 356 ids generated in 0.58 s = 608.1 t/s; context 411 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 412 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+gen: 357 tokens, 612.085 ms, 1.7145 ms/token
+dflash: K 7, 58 iterations, 300/334 drafts accepted (0.898), iterations at K 0/1/2/3: 0/4/0/0, K 4/5/6/7: 11/5/5/33, kept by draft position: 56/58 51/52 48/51 44/48 39/40 33/36 29/30; round ms: draft 0.921, check 0.579, host between rounds 0.036 (57), verify by rows 2: 6.303 (4) 5: 7.457 (11) 6: 7.994 (5) 7: 8.473 (5) 8: 8.762 (33)
+prefix: slot 0 kind cold restart 0 of 65
+request: prompt 65 ids (0 cached, 65 read), first token after 0.07 s = 979 t/s read; 19 ids generated in 0.09 s = 202.0 t/s; context 84 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 84 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+scheduler: slot 1's idle session left the card for a new request that continues 9 of its 96 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+scheduler: slot 2's idle session left the card for a new request that continues 16 of its 96 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 1086 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 1 kind restore restart 69 of 70
+request: prompt 70 ids (69 cached, 1 read), first token after 0.05 s = 18 t/s read; 370 ids generated in 2.36 s = 156.6 t/s; context 440 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 441 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 0's request end not stored: the cache saw 480 ids, the slot holds 484
+prefix: slot 0 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.05 s = 18 t/s read; 428 ids generated in 2.92 s = 146.0 t/s; context 479 of 1048576 (0 %), slot 0
+prefix cache: slot 3's request end not stored: the cache saw 697 ids, the slot holds 701
+prefix: slot 3 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.16 s = 6 t/s read; 640 ids generated in 3.66 s = 174.8 t/s; context 696 of 1048576 (0 %), slot 3
+prefix cache: slot 1's request end not stored: the cache saw 346 ids, the slot holds 350
+prefix: slot 1 kind restore restart 53 of 54
+request: prompt 54 ids (53 cached, 1 read), first token after 0.04 s = 25 t/s read; 291 ids generated in 1.54 s = 187.8 t/s; context 345 of 1048576 (0 %), slot 1
+prefix cache: slot 0's request end not stored: the cache saw 556 ids, the slot holds 560
+prefix: slot 0 kind restore restart 77 of 78
+request: prompt 78 ids (77 cached, 1 read), first token after 0.03 s = 33 t/s read; 477 ids generated in 2.68 s = 177.7 t/s; context 555 of 1048576 (0 %), slot 0
+prefix cache: slot 2's request end not stored: the cache saw 1086 ids, the slot holds 1090
+prefix: slot 2 kind restore restart 61 of 62
+request: prompt 62 ids (61 cached, 1 read), first token after 0.05 s = 18 t/s read; 1024 ids generated in 6.12 s = 167.2 t/s; context 1086 of 1048576 (0 %), slot 2
+prefix cache: slot 0's request end not stored: the cache saw 451 ids, the slot holds 455
+prefix: slot 0 kind restore restart 74 of 75
+request: prompt 75 ids (74 cached, 1 read), first token after 0.03 s = 35 t/s read; 375 ids generated in 2.03 s = 184.6 t/s; context 450 of 1048576 (0 %), slot 0
+prefix cache: slot 1's request end not stored: the cache saw 838 ids, the slot holds 842
+prefix: slot 1 kind restore restart 63 of 64
+request: prompt 64 ids (63 cached, 1 read), first token after 0.03 s = 32 t/s read; 773 ids generated in 5.18 s = 149.0 t/s; context 837 of 1048576 (0 %), slot 1
+prefix: slot 0 kind restore restart 69 of 70
+request: prompt 70 ids (69 cached, 1 read), first token after 0.03 s = 34 t/s read; 322 ids generated in 1.90 s = 168.7 t/s; context 392 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 393 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 3's request end not stored: the cache saw 621 ids, the slot holds 625
+prefix: slot 3 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.03 s = 33 t/s read; 569 ids generated in 7.20 s = 78.9 t/s; context 620 of 1048576 (0 %), slot 3
+prefix: slot 1 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.03 s = 34 t/s read; 436 ids generated in 2.45 s = 177.5 t/s; context 492 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 493 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 0 kind restore restart 53 of 54
+request: prompt 54 ids (53 cached, 1 read), first token after 0.04 s = 26 t/s read; 384 ids generated in 2.12 s = 180.3 t/s; context 438 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 439 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.03 s = 31 t/s read; 1024 ids generated in 6.82 s = 150.1 t/s; context 1075 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 16 of its 1075 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 35 t/s read; 602 ids generated in 5.64 s = 106.5 t/s; context 657 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 658 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 0 kind restore restart 63 of 64
+request: prompt 64 ids (63 cached, 1 read), first token after 0.04 s = 28 t/s read; 789 ids generated in 5.16 s = 152.8 t/s; context 853 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 854 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 1's request end not stored: the cache saw 545 ids, the slot holds 549
+prefix: slot 1 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.04 s = 28 t/s read; 493 ids generated in 6.02 s = 81.7 t/s; context 544 of 1048576 (0 %), slot 1
+prefix cache: slot 2's request end not stored: the cache saw 1079 ids, the slot holds 1083
+prefix: slot 2 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.04 s = 27 t/s read; 1024 ids generated in 7.56 s = 135.3 t/s; context 1079 of 1048576 (0 %), slot 2
+prefix: slot 0 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.03 s = 29 t/s read; 735 ids generated in 4.27 s = 172.0 t/s; context 791 of 1048576 (0 %), slot 0
+prefix: slot 1 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 35 t/s read; 398 ids generated in 3.58 s = 111.0 t/s; context 453 of 1048576 (0 %), slot 1
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 792 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 454 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 62 of 63
+request: prompt 63 ids (62 cached, 1 read), first token after 0.03 s = 29 t/s read; 1024 ids generated in 6.41 s = 159.6 t/s; context 1087 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.03 s = 33 t/s read; 864 ids generated in 6.24 s = 138.3 t/s; context 915 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 9 of its 916 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 0 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.03 s = 30 t/s read; 444 ids generated in 5.85 s = 75.7 t/s; context 495 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 496 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 1 kind restore restart 62 of 63
+request: prompt 63 ids (62 cached, 1 read), first token after 0.11 s = 9 t/s read; 1024 ids generated in 6.41 s = 159.5 t/s; context 1087 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 77 of 78
+request: prompt 78 ids (77 cached, 1 read), first token after 0.04 s = 26 t/s read; 344 ids generated in 1.94 s = 176.8 t/s; context 422 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 17 of its 423 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 29 t/s read; 1024 ids generated in 6.36 s = 160.9 t/s; context 1076 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 0's request end not stored: the cache saw 416 ids, the slot holds 420
+prefix: slot 0 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 29 t/s read; 360 ids generated in 3.56 s = 100.9 t/s; context 415 of 1048576 (0 %), slot 0
+prefix cache: slot 2's request end not stored: the cache saw 443 ids, the slot holds 447
+prefix: slot 2 kind restore restart 74 of 75
+request: prompt 75 ids (74 cached, 1 read), first token after 0.04 s = 28 t/s read; 367 ids generated in 2.07 s = 177.2 t/s; context 442 of 1048576 (0 %), slot 2
+prefix cache: slot 2's request end not stored: the cache saw 579 ids, the slot holds 583
+prefix: slot 2 kind restore restart 69 of 70
+request: prompt 70 ids (69 cached, 1 read), first token after 0.03 s = 33 t/s read; 508 ids generated in 3.22 s = 157.5 t/s; context 578 of 1048576 (0 %), slot 2
+prefix: slot 1 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.04 s = 28 t/s read; 1024 ids generated in 6.74 s = 151.7 t/s; context 1076 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 53 of 54
+request: prompt 54 ids (53 cached, 1 read), first token after 0.03 s = 34 t/s read; 348 ids generated in 1.82 s = 190.9 t/s; context 402 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 9 of its 403 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 3's request end not stored: the cache saw 1080 ids, the slot holds 1084
+prefix: slot 3 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.04 s = 29 t/s read; 1024 ids generated in 7.59 s = 134.8 t/s; context 1080 of 1048576 (0 %), slot 3
+prefix: slot 0 kind restore restart 62 of 63
+request: prompt 63 ids (62 cached, 1 read), first token after 0.03 s = 33 t/s read; 1024 ids generated in 6.56 s = 156.0 t/s; context 1087 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 1's request end not stored: the cache saw 851 ids, the slot holds 855
+prefix: slot 1 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.04 s = 26 t/s read; 794 ids generated in 5.43 s = 146.1 t/s; context 850 of 1048576 (0 %), slot 1
+prefix cache: slot 2's request end not stored: the cache saw 919 ids, the slot holds 923
+prefix: slot 2 kind restore restart 63 of 64
+request: prompt 64 ids (63 cached, 1 read), first token after 0.03 s = 30 t/s read; 854 ids generated in 5.69 s = 149.9 t/s; context 918 of 1048576 (0 %), slot 2
+prefix: slot 3 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 34 t/s read; 796 ids generated in 5.40 s = 147.2 t/s; context 848 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 9 of its 849 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 0 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 29 t/s read; 1024 ids generated in 6.26 s = 163.4 t/s; context 1076 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 78 of 79
+request: prompt 79 ids (78 cached, 1 read), first token after 0.03 s = 29 t/s read; 335 ids generated in 1.91 s = 175.0 t/s; context 414 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 17 of its 415 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 2's request end not stored: the cache saw 601 ids, the slot holds 605
+prefix: slot 2 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.03 s = 35 t/s read; 544 ids generated in 2.93 s = 185.4 t/s; context 600 of 1048576 (0 %), slot 2
+prefix: slot 1 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 33 t/s read; 850 ids generated in 6.18 s = 137.3 t/s; context 902 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 9 of its 903 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 75 of 76
+request: prompt 76 ids (75 cached, 1 read), first token after 0.03 s = 29 t/s read; 420 ids generated in 2.29 s = 182.9 t/s; context 496 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 497 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 1 kind restore restart 78 of 79
+request: prompt 79 ids (78 cached, 1 read), first token after 0.03 s = 29 t/s read; 408 ids generated in 2.25 s = 181.3 t/s; context 487 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 17 of its 488 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 70 of 71
+request: prompt 71 ids (70 cached, 1 read), first token after 0.04 s = 28 t/s read; 554 ids generated in 3.56 s = 155.3 t/s; context 625 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 626 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 1 kind restore restart 75 of 76
+request: prompt 76 ids (75 cached, 1 read), first token after 0.03 s = 30 t/s read; 411 ids generated in 2.33 s = 175.6 t/s; context 487 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 488 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 0's request end not stored: the cache saw 1080 ids, the slot holds 1084
+prefix: slot 0 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.04 s = 28 t/s read; 1024 ids generated in 7.65 s = 133.8 t/s; context 1080 of 1048576 (0 %), slot 0
+prefix cache: slot 2's request end not stored: the cache saw 552 ids, the slot holds 556
+prefix: slot 2 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.03 s = 35 t/s read; 500 ids generated in 7.37 s = 67.7 t/s; context 551 of 1048576 (0 %), slot 2
+prefix: slot 3 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.04 s = 28 t/s read; 347 ids generated in 1.84 s = 188.3 t/s; context 402 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 9 of its 403 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 1's request end not stored: the cache saw 325 ids, the slot holds 329
+prefix: slot 1 kind restore restart 70 of 71
+request: prompt 71 ids (70 cached, 1 read), first token after 0.03 s = 30 t/s read; 253 ids generated in 1.55 s = 162.9 t/s; context 324 of 1048576 (0 %), slot 1
+prefix: slot 1 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 34 t/s read; 343 ids generated in 1.89 s = 181.2 t/s; context 398 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 9 of its 399 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 0 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 35 t/s read; 667 ids generated in 4.92 s = 135.3 t/s; context 719 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 9 of its 720 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 64 of 65
+request: prompt 65 ids (64 cached, 1 read), first token after 0.04 s = 28 t/s read; 635 ids generated in 4.20 s = 151.0 t/s; context 700 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 18 of its 701 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 2's request end not stored: the cache saw 524 ids, the slot holds 528
+prefix: slot 2 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 35 t/s read; 468 ids generated in 4.79 s = 97.5 t/s; context 523 of 1048576 (0 %), slot 2
+prefix: slot 0 kind restore restart 78 of 79
+request: prompt 79 ids (78 cached, 1 read), first token after 0.03 s = 29 t/s read; 464 ids generated in 2.70 s = 171.3 t/s; context 543 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 17 of its 544 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 56 of 57
+request: prompt 57 ids (56 cached, 1 read), first token after 0.03 s = 29 t/s read; 473 ids generated in 2.61 s = 181.0 t/s; context 530 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 531 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 1's request end not stored: the cache saw 910 ids, the slot holds 914
+prefix: slot 1 kind restore restart 64 of 65
+request: prompt 65 ids (64 cached, 1 read), first token after 0.03 s = 29 t/s read; 844 ids generated in 5.80 s = 145.3 t/s; context 909 of 1048576 (0 %), slot 1
+prefix cache: slot 0's request end not stored: the cache saw 472 ids, the slot holds 476
+prefix: slot 0 kind restore restart 75 of 76
+request: prompt 76 ids (75 cached, 1 read), first token after 0.04 s = 26 t/s read; 395 ids generated in 2.13 s = 185.4 t/s; context 471 of 1048576 (0 %), slot 0
+prefix: slot 1 kind restore restart 56 of 57
+request: prompt 57 ids (56 cached, 1 read), first token after 0.03 s = 35 t/s read; 436 ids generated in 2.48 s = 175.7 t/s; context 493 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 494 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 0 kind restore restart 70 of 71
+request: prompt 71 ids (70 cached, 1 read), first token after 0.03 s = 33 t/s read; 385 ids generated in 2.57 s = 149.7 t/s; context 456 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 457 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 62 of 63
+request: prompt 63 ids (62 cached, 1 read), first token after 0.03 s = 35 t/s read; 1024 ids generated in 6.96 s = 147.1 t/s; context 1087 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 0's request end not stored: the cache saw 419 ids, the slot holds 423
+prefix: slot 0 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 29 t/s read; 363 ids generated in 1.96 s = 184.5 t/s; context 418 of 1048576 (0 %), slot 0
+prefix: slot 3 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.03 s = 29 t/s read; 517 ids generated in 7.38 s = 69.9 t/s; context 568 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 569 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 1's request end not stored: the cache saw 570 ids, the slot holds 574
+prefix: slot 1 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.03 s = 30 t/s read; 518 ids generated in 6.24 s = 82.8 t/s; context 569 of 1048576 (0 %), slot 1
+prefix cache: slot 0's request end not stored: the cache saw 708 ids, the slot holds 712
+prefix: slot 0 kind restore restart 64 of 65
+request: prompt 65 ids (64 cached, 1 read), first token after 0.03 s = 37 t/s read; 642 ids generated in 4.51 s = 142.1 t/s; context 707 of 1048576 (0 %), slot 0
+prefix: slot 2 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 30 t/s read; 1024 ids generated in 6.76 s = 151.4 t/s; context 1076 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 3's request end not stored: the cache saw 517 ids, the slot holds 521
+prefix: slot 3 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.04 s = 27 t/s read; 461 ids generated in 4.49 s = 102.4 t/s; context 516 of 1048576 (0 %), slot 3
+prefix: slot 0 kind restore restart 56 of 57
+request: prompt 57 ids (56 cached, 1 read), first token after 0.03 s = 33 t/s read; 436 ids generated in 2.39 s = 182.3 t/s; context 493 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 494 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 1's request end not stored: the cache saw 531 ids, the slot holds 535
+prefix: slot 1 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 33 t/s read; 475 ids generated in 4.61 s = 102.7 t/s; context 530 of 1048576 (0 %), slot 1
+prefix: slot 3 kind restore restart 62 of 63
+request: prompt 63 ids (62 cached, 1 read), first token after 0.03 s = 35 t/s read; 1024 ids generated in 6.09 s = 167.9 t/s; context 1087 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.04 s = 27 t/s read; 1024 ids generated in 6.98 s = 146.6 t/s; context 1080 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 18 of its 1080 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 1's request end not stored: the cache saw 1087 ids, the slot holds 1091
+prefix: slot 1 kind restore restart 62 of 63
+request: prompt 63 ids (62 cached, 1 read), first token after 0.03 s = 36 t/s read; 1024 ids generated in 6.22 s = 164.5 t/s; context 1087 of 1048576 (0 %), slot 1
+prefix: slot 0 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.04 s = 28 t/s read; 480 ids generated in 7.85 s = 61.0 t/s; context 531 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 532 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.04 s = 26 t/s read; 1024 ids generated in 6.61 s = 154.8 t/s; context 1076 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 2's request end not stored: the cache saw 985 ids, the slot holds 989
+prefix: slot 2 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 29 t/s read; 932 ids generated in 6.40 s = 145.6 t/s; context 984 of 1048576 (0 %), slot 2
+prefix cache: slot 0's request end not stored: the cache saw 573 ids, the slot holds 577
+prefix: slot 0 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 29 t/s read; 517 ids generated in 5.06 s = 101.9 t/s; context 572 of 1048576 (0 %), slot 0
+prefix cache: slot 2's request end not stored: the cache saw 455 ids, the slot holds 459
+prefix: slot 2 kind restore restart 78 of 79
+request: prompt 79 ids (78 cached, 1 read), first token after 0.03 s = 34 t/s read; 375 ids generated in 2.07 s = 180.6 t/s; context 454 of 1048576 (0 %), slot 2
+prefix: slot 1 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 35 t/s read; 1024 ids generated in 6.48 s = 157.9 t/s; context 1076 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 2's request end not stored: the cache saw 485 ids, the slot holds 489
+prefix: slot 2 kind restore restart 75 of 76
+request: prompt 76 ids (75 cached, 1 read), first token after 0.03 s = 33 t/s read; 408 ids generated in 2.24 s = 181.9 t/s; context 484 of 1048576 (0 %), slot 2
+prefix: slot 3 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.04 s = 26 t/s read; 1024 ids generated in 7.02 s = 145.7 t/s; context 1080 of 1048576 (0 %), slot 3
+prefix: slot 2 kind restore restart 70 of 71
+request: prompt 71 ids (70 cached, 1 read), first token after 0.03 s = 35 t/s read; 402 ids generated in 2.45 s = 163.5 t/s; context 473 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 9 of its 474 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+scheduler: slot 3's idle session left the card for a new request that continues 9 of its 1080 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 0 kind restore restart 62 of 63
+request: prompt 63 ids (62 cached, 1 read), first token after 0.03 s = 35 t/s read; 1024 ids generated in 6.51 s = 157.1 t/s; context 1087 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1087 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.11 s = 9 t/s read; 356 ids generated in 1.98 s = 179.7 t/s; context 411 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 9 of its 412 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 1's request end not stored: the cache saw 1080 ids, the slot holds 1084
+prefix: slot 1 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.03 s = 29 t/s read; 1024 ids generated in 6.86 s = 149.2 t/s; context 1080 of 1048576 (0 %), slot 1
+prefix cache: slot 2's request end not stored: the cache saw 742 ids, the slot holds 746
+prefix: slot 2 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.05 s = 20 t/s read; 689 ids generated in 4.80 s = 143.3 t/s; context 741 of 1048576 (0 %), slot 2
+prefix: slot 3 kind restore restart 64 of 65
+request: prompt 65 ids (64 cached, 1 read), first token after 0.03 s = 29 t/s read; 532 ids generated in 3.46 s = 153.4 t/s; context 597 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 18 of its 598 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 1 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 35 t/s read; 571 ids generated in 4.29 s = 132.8 t/s; context 623 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 9 of its 624 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 78 of 79
+request: prompt 79 ids (78 cached, 1 read), first token after 0.03 s = 35 t/s read; 394 ids generated in 2.31 s = 170.4 t/s; context 473 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 17 of its 474 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 0 kind restore restart 51 of 52
+request: prompt 52 ids (51 cached, 1 read), first token after 0.03 s = 29 t/s read; 1024 ids generated in 6.59 s = 155.3 t/s; context 1076 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 16 of its 1076 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 3's request end not stored: the cache saw 495 ids, the slot holds 499
+prefix: slot 3 kind restore restart 56 of 57
+request: prompt 57 ids (56 cached, 1 read), first token after 0.03 s = 29 t/s read; 437 ids generated in 2.49 s = 174.8 t/s; context 494 of 1048576 (0 %), slot 3
+prefix cache: slot 2's request end not stored: the cache saw 444 ids, the slot holds 448
+prefix: slot 2 kind restore restart 75 of 76
+request: prompt 76 ids (75 cached, 1 read), first token after 0.03 s = 29 t/s read; 367 ids generated in 2.09 s = 174.8 t/s; context 443 of 1048576 (0 %), slot 2
+prefix: slot 1 kind restore restart 78 of 79
+request: prompt 79 ids (78 cached, 1 read), first token after 0.03 s = 29 t/s read; 530 ids generated in 3.09 s = 171.3 t/s; context 609 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 17 of its 610 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 70 of 71
+request: prompt 71 ids (70 cached, 1 read), first token after 0.03 s = 34 t/s read; 371 ids generated in 2.31 s = 160.0 t/s; context 442 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 16 of its 443 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 1 kind restore restart 75 of 76
+request: prompt 76 ids (75 cached, 1 read), first token after 0.03 s = 29 t/s read; 407 ids generated in 2.23 s = 182.1 t/s; context 483 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 16 of its 484 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix cache: slot 2's request end not stored: the cache saw 413 ids, the slot holds 417
+prefix: slot 2 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 30 t/s read; 357 ids generated in 1.92 s = 185.0 t/s; context 412 of 1048576 (0 %), slot 2
+prefix cache: slot 1's request end not stored: the cache saw 410 ids, the slot holds 414
+prefix: slot 1 kind restore restart 70 of 71
+request: prompt 71 ids (70 cached, 1 read), first token after 0.03 s = 30 t/s read; 338 ids generated in 2.08 s = 162.3 t/s; context 409 of 1048576 (0 %), slot 1
+prefix: slot 0 kind restore restart 55 of 56
+request: prompt 56 ids (55 cached, 1 read), first token after 0.03 s = 29 t/s read; 1024 ids generated in 7.27 s = 140.8 t/s; context 1080 of 1048576 (0 %), slot 0
+scheduler: slot 0's idle session left the card for a new request that continues 18 of its 1080 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 3 kind restore restart 50 of 51
+request: prompt 51 ids (50 cached, 1 read), first token after 0.03 s = 35 t/s read; 529 ids generated in 7.41 s = 71.3 t/s; context 580 of 1048576 (0 %), slot 3
+scheduler: slot 3's idle session left the card for a new request that continues 16 of its 581 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 1 kind restore restart 54 of 55
+request: prompt 55 ids (54 cached, 1 read), first token after 0.03 s = 34 t/s read; 336 ids generated in 1.89 s = 177.1 t/s; context 391 of 1048576 (0 %), slot 1
+scheduler: slot 1's idle session left the card for a new request that continues 9 of its 392 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)
+prefix: slot 2 kind restore restart 64 of 65
+request: prompt 65 ids (64 cached, 1 read), first token after 0.03 s = 33 t/s read; 753 ids generated in 4.83 s = 155.8 t/s; context 818 of 1048576 (0 %), slot 2
+scheduler: slot 2's idle session left the card for a new request that continues 18 of its 819 positions (2 KV pages back to the pool; the rest is not held in the prefix cache)

@@ -1,0 +1,109 @@
+-> runs/t006c-20261216T132754Z.log
+Intel(R) Arc(TM) Pro B70 Graphics: 8 slices x 4 cores x 8 EUs x 8 threads, SIMD 16; max SLM 131072 B a group
+kernel                                                            wg   grid simd    slm   priv  spill  resid rounds
+q4_hc_combine_norm_M8_Y_D2048L256@q4_hc_combine_norm             256     32   16   1056      0      0    128      1
+q4_hc_combine_norm_M8_E_D2048L256@q4_hc_combine_norm             256     32   16   1056      0      0    128      1
+q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256@q4_hc_down_i8          512     34   16   8192      0      0     64      1
+q4_hc_down_i8_M8_N256_KS32_A_R4_D2048L256@q4_hc_down_i8          512     32   16   8192      0      0     64      1
+q4_hc_up_mix_M8_Q8_B_KR8_A_D2048L256@q4_hc_up_mix                512    128   16  20480      0      0     64      2
+q4_hc_up_mix_M8_I_Q8_B_KR8_A_D2048L256@q4_hc_up_mix              512    128   16  20480      0      0     64      2
+q4_hc_up_mix_M8_Q8_B_KR8_A@q4_hc_up_mix                          512  error 0x78000013
+gemm_sm_M8_K2048_N6144_S1_L0_ko_mg_g256_b2d@gemm_sm              256    192   16  18432      0      0     64      3
+gemm_sm_M8_K2048_N4608_S2_L0_ko_mg_b2d@gemm_sm                   256    288   16  18432      0      0    128      3
+gemm_sm_i8w_M8_K2048_N124160@gemm_sm_i8w                          64   1940   16      0      0      0    512      4
+gemm_sm_M8_K2048_N2048_S1_L0_wg_mg_b2d_tp@gemm_sm                256     64   16   8224      0      0    128      1
+gemv_bf16_M8_K2048_N128_C16_S16@gemv_bf16                        256      2   16   8192      0      0    128      1
+gemv_bf16_M8_K2048_N272_C16_S16@gemv_bf16                        256     17   16   8192      0      0    128      1
+gemv_bf16_M8_K2048_N640_C16_S16@gemv_bf16                        256     40   16   8192      0      0    128      1
+gemv_bf16_M8_K2048_N10240@gemv_bf16                               64    160   16      0      0      0    512      1
+gdn_step_defer_M8_GK8V16_G1@gdn_step                             256     32   16  14400      0      0     64      1
+gdn_step_defer_M8_GK8V16_G1@Intel_Symbol_Table_Void_Program      256     32   32      0      0      0    128      1
+prep_gated_head_M8_GK8V16_SIG@prep_res_norm                      128  error 0x78000013
+prep_gated_head_M8_GK8V16_SIG@prep_res_fold                      128  error 0x78000013
+prep_gated_head_M8_GK8V16_SIG@prep_norm_finish                   128  error 0x78000013
+prep_gated_head_M8_GK8V16_SIG@prep_silu_mul                      128  error 0x78000013
+prep_gated_head_M8_GK8V16_SIG@prep_gated_head                    128    128   32    512      0      0    512      1
+tp_cross_M8_K2048_G16_S1_X_R0_sum_W32@tp_sum                     256    128   32     32      0      0    256      1
+tp_argmax_M8_N124160_U124160_B0@tp_argmax_stage1                 256    976   32   2048      0      0    256      4
+tp_argmax_M8_N124160_U124160_B0@tp_argmax_stage2                 256    976   32   2048      0      0    256      4
+q4_route_M8_E256_T8_N272_L256@q4_route                           256      8   16   3232      0      0    128      1
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_plan            256    576   16   1376      0      0    128      5
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_gate_up         256    576   16   9216      0      0    128      5
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_down            256  error 0x78000013
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_finish          256    576   32      0      0      0    256      3
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_finish_part     256    576   32      0      0      0    256      3
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_finish_sum      256    576   32      0      0      0    256      3
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_finish_mail     256    576   32      0      0      0    256      3
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_plan            144  error 0x78000013
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_gate_up         144  error 0x78000013
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_down            144   1024   16      0      0      0    224      5
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_finish          144  error 0x78000013
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_finish_part     144  error 0x78000013
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_finish_sum      144  error 0x78000013
+q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL@q4_moe_finish_mail     144  error 0x78000013
+attn_prep_M8_Q8KV1_KV8@attn_prep_kv8                             256     72   32   3200      0      0    256      1
+attn_prep_M8_Q8KV1_KV8@Intel_Symbol_Table_Void_Program           256     72   32      0      0      0    256      1
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_prep                    128     40   32   1024      0      0    512      1
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_ring                    128     40   32      0      0      0    512      1
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_score                   128  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_select                  128  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_cand                    128  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_select_cand             128  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_pack                    128  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_unpack                  128  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_prep                    256  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_ring                    256  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_score                   256     64   16   1152      0      0    128      1
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_select                  256  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_cand                    256  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_select_cand             256  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_pack                    256     64   32      0      0      0    256      1
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_unpack                  256     64   32      0      0      0    256      1
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_prep                   1024  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_ring                   1024  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_score                  1024  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_select                 1024    128   16   5408      0      0     32      4
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_cand                   1024    128   16   1312      0      0     32      4
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_select_cand            1024    128   16   5408      0      0     32      4
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_pack                   1024  error 0x78000013
+q4_qsa_M8_T512_W1024_PF_I4H_LD640@q4_qsa_unpack                 1024  error 0x78000013
+q4_qsa_attn_M8_T32_Q8KV1_KV8_DP@q4_qsa_attn                      256    256   16  10336      0      0     64      4
+q4_qsa_attn_M8_T32_Q8KV1_KV8_DP@q4_qsa_reduce                    256    256   32   1280      0      0    128      2
+q4_qsa_attn_M8_T32_Q8KV1_KV8_DP@Intel_Symbol_Table_Void_Program   256    256   32      0      0      0    128      2
+tap_mean_H2048_HC1@tap_mean                                      256     64   32      0      0      0    256      1
+q4_ple_gather_M8_BF16_PF_D2048P16x128@q4_ple_gather              128    128   32      0      0      0    512      1
+q4_ple_gather_M8_BF16_PF_D2048P16x128@q4_ple_check               128  error 0x78000013
+q4_pf_ple_C8_D2048P16x128@q4_pf_ple_gate                         256     32   32   1024      0      0    256      1
+q4_pf_ple_C8_D2048P16x128@q4_pf_ple_conv                         256     32   32      0      0      0    256      1
+q4_pf_ple_C8_D2048P16x128@q4_pf_ple_ring                         256     32   32      0      0      0    256      1
+embed_gather_M8_D2048@embed_gather                               256      8   32      0      0      0    256      1
+occ exit 0
+devices 2; card 0 Intel(R) Arc(TM) Pro B70 Graphics, core clock 2800 MHz
+
+P-028 DPAS, ns a step (one sub-group of 16, median of 15)
+  dpas bf16 k16 dependent chain      10.674
+  4 independent chains (4 DPAS/step) 60.888
+  dpas -> fma dependent              19.234
+
+P-029 card 0 -> card 1 peer access: 1
+chase of 4096 lines (256 KB, each line once) after the list's earlier kernels; us (median of 15), ns a hop
+  pass 0  A writer(local side), chase                        347.9 us    84.9 ns/hop  (min 338.8 max 357.1)
+  pass 0  B writer(PEER side held, untouched), chase         351.6 us    85.8 ns/hop  (min 334.6 max 366.4)
+  pass 0  C writer(PEER side, 1 store), chase                347.9 us    84.9 ns/hop  (min 338.7 max 357.2)
+  pass 0  D writer(local, system fence + atomic), chase      351.5 us    85.8 ns/hop  (min 334.6 max 366.3)
+  pass 0  E writer(HOST side, 1 store), chase                347.9 us    84.9 ns/hop  (min 338.8 max 357.1)
+  pass 0  F writer(local), touch(PEER), chase                353.3 us    86.3 ns/hop  (min 347.7 max 366.3)
+  pass 0  G writer(local), touch(local), chase               353.4 us    86.3 ns/hop  (min 347.8 max 366.4)
+  pass 0  H chase, chase (2nd timed; read-only, warm)        353.5 us    86.3 ns/hop  (min 347.9 max 366.5)
+  pass 0  I writer(local), evict 256 MB, chase (VRAM)        565.0 us   137.9 ns/hop  (min 564.1 max 565.9)
+  pass 1  A writer(local side), chase                        347.8 us    84.9 ns/hop  (min 338.4 max 357.2)
+  pass 1  B writer(PEER side held, untouched), chase         349.3 us    85.3 ns/hop  (min 334.6 max 366.4)
+  pass 1  C writer(PEER side, 1 store), chase                347.7 us    84.9 ns/hop  (min 338.4 max 357.1)
+  pass 1  D writer(local, system fence + atomic), chase      349.3 us    85.3 ns/hop  (min 334.6 max 366.3)
+  pass 1  E writer(HOST side, 1 store), chase                347.7 us    84.9 ns/hop  (min 338.4 max 357.1)
+  pass 1  F writer(local), touch(PEER), chase                346.2 us    84.5 ns/hop  (min 334.5 max 351.7)
+  pass 1  G writer(local), touch(local), chase               346.2 us    84.5 ns/hop  (min 334.6 max 351.7)
+  pass 1  H chase, chase (2nd timed; read-only, warm)        346.3 us    84.6 ns/hop  (min 334.7 max 351.8)
+  pass 1  I writer(local), evict 256 MB, chase (VRAM)        565.1 us   138.0 ns/hop  (min 564.3 max 566.3)
+t006 exit 0
+iais-serve back after 60s; chat reply chars=3 (try 1); config same

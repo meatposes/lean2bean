@@ -1,0 +1,22 @@
+device Intel(R) Arc(TM) Pro B70 Graphics, core clock 2800 MHz
+
+per dependent step, ns (median of 9; one work-group)
+  fma (16 lanes)        23.290
+  fma (256 lanes)       19.653
+  add (16 lanes)        18.899
+  rsqrt + add           22.109
+  exp + mul             41.365
+  shuffle_xor + add     18.543
+  2 barriers + SLM, wg   64  167.243  (one barrier ~ half)
+  2 barriers + SLM, wg  256  173.631  (one barrier ~ half)
+  2 barriers + SLM, wg  512  181.527  (one barrier ~ half)
+  2 barriers + SLM, wg 1024  210.917  (one barrier ~ half)
+
+load latency (pointer chase, ns a hop)
+        16 KB  22.5
+       256 KB  29.0
+      4096 KB  84.9
+     16384 KB  89.6
+     65536 KB  94.9
+    524288 KB  96.8
+exit 0

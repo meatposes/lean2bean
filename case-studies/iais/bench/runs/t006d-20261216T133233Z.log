@@ -1,0 +1,12 @@
+mini_combine (32 x 256) after card 0's first kernel; us, median of 21 (first kernel's us in brackets)
+  pass 0  A no crossing (card 1 idle)                     2.50 us  [   2.60]  min 2.39 max 2.50  fail 0/0
+  pass 0  B send + wait, both cards at once (real)        2.50 us  [  63.23]  min 2.39 max 2.50  fail 0/0
+  pass 0  C wait only, the peer's words already landed    2.50 us  [   3.02]  min 2.39 max 2.60  fail 0/0
+  pass 0  D send only, no wait (card 1 idle)              2.50 us  [  11.23]  min 2.39 max 2.50  fail 0/0
+  pass 0  E no crossing, card 1 pushes 32 MB into card 0    1.14 us  [   1.25]  min 1.14 max 2.29  fail 0/0
+  pass 1  A no crossing (card 1 idle)                     1.14 us  [   1.14]  min 1.14 max 1.25  fail 0/0
+  pass 1  B send + wait, both cards at once (real)        1.14 us  [  18.82]  min 1.14 max 1.25  fail 0/0
+  pass 1  C wait only, the peer's words already landed    1.14 us  [   1.46]  min 1.04 max 1.14  fail 0/0
+  pass 1  D send only, no wait (card 1 idle)              1.14 us  [  10.61]  min 1.04 max 1.25  fail 0/0
+  pass 1  E no crossing, card 1 pushes 32 MB into card 0    1.14 us  [   1.14]  min 1.04 max 1.14  fail 0/0
+t006x exit 0

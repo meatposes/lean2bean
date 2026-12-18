@@ -1,0 +1,3 @@
+# mask=0 img=iais:1.9.1-sched2 args=--parallel 1 --profile --depth 4096 --steps 32 --repeats 3
+# start 2026-12-15T08:17:17Z
+b70-decode: --profile is not built for Qwen4-35B-A3B (--bench times it)

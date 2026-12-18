@@ -1,0 +1,459 @@
+# q4probe t005e-off-rows img=iais:builder-l2b13 09aae396f275 args=- rows cpuset= qos= env= 2026-12-16T08:37:26Z
+prefill chunk: 8192 rows (the 8192-row chunk's scratch takes 3.902 GB a card from the experts, 0.305 GB of it while decoding - the rest is lent back between prompts; projected decode 3.06 -> 3.06 ms a token, within 1%; two cards take it whenever both keep an expert cache)
+card 0: resident bf16 mixer slabs 1.279 GB at context 16384
+card 1: resident bf16 mixer slabs 1.279 GB at context 16384
+card 0: resident bf16 hyper-connection slabs 1.342 GB at context 16384
+card 1: resident bf16 hyper-connection slabs 1.342 GB at context 16384
+layers: all 40, each card half of every layer (--parallel tp); max_len 16384
+experts: id order (no routing profile in or beside the snapshot); resident a card: f 1.0000 / 1.0000 (cache 24.856 / 24.113 GB)
+host: pinned 21.818 GB (the n-gram table 20.800 + experts 0.000 + the embedding 1.017 + the prefix cache 0.000) of MemAvailable 139.879 GB, 16 GiB kept
+card 0: weights 9.690 GB with every expert half resident, kv 0.175, state + scratch + crossings 0.859, prefill 7.687
+card 1: weights 9.690 GB with every expert half resident, kv 0.175, state + scratch + crossings 0.859, prefill 7.687
+load_qwen4exp: /q/
+  model       qwen4-35b-a3b (Qwen4MoeForConditionalGeneration): 40 of 40 layers, tensor parallel over two cards (the embedding in host RAM), dense int4, hyper-connections int8, routed experts int4 g64; 96220 tensors, 0 unconsumed
+  skipped     by design: 333 visual tensors, 0 bf16 PLE shards, 2333 mtp.* (the head not loaded)
+  card 0      its half of every layer: weights    9689839872 B   9.690 GB + the int8 head's half, 10240 of 10240 experts' halves in VRAM (f 1.000)
+  card 1      its half of every layer: weights    9689839872 B   9.690 GB + the int8 head's half, 10240 of 10240 experts' halves in VRAM (f 1.000)
+  host        the n-gram table 20.800 GB (pointer tables on both cards), the embedding 1.017 GB, the experts' halves 0.000 GB pinned; read/token a card 1.401 GB (derived); load 31.0 s
+  disk        the layers' 18.920 GB read at 1.63 GB/s (4 O_DIRECT readers, one layer ahead); the repack waited 0.3 s for it
+  stages      the files opened 0.4 s, checks 1.8 s, the n-gram table's ranges, the embedding and the tier 4.6 s; the layers 23.2 s: waited for the disk 0.3 s, repacked 21.3 s, then on a thread a card: cut into halves 12.0 / 11.4 s, uploaded 2.9 / 3.2 s, host experts copied 0.0 / 0.0 s; beside them the n-gram table 20.9 s (ranges allocated 3.5 s, rows read 16.5 s = 1.26 GB/s, page tags 0.1 s, 39088 rows compared 0.8 s), waited for after the layers 0.0 s; final mixer, head and MTP head 1.0 s
+DFlash candidate head: int2 g64 copy of the int8 head, top 64 rescored exactly, 0.6 s
+experts: card 0 lends each idle request's own buffers to 0 more experts' halves in all (8 requests; a request takes its own back at its first call)
+experts: card 1 lends each idle request's own buffers to 0 more experts' halves in all (8 requests; a request takes its own back at its first call)
+DFlash drafter: DFlash2DraftModel, 5 layers, taps 19/23/27/31/35, block 8, int4 (AutoRound, repacked at load 0.3 s), mask row from the target's embedding, 397046784 B, 0.7 s
+qwen4_dflash_rounds: tp, max_len 16384, the drafter /hf/hub/models--urakozz--Qwen4-35B-A3B-DFlash2-W4A16-g64-AutoRound/snapshots/05fc7491dd1ab70dc90ae0e1e43dbf068bf935e4 (int4)
+prompt /p/q4exp_4k.ids, 4096 ids
+verify by rows at pos 4096, one request (ms, the median of 8): 1: 5.089 2: 6.320 3: 7.588 4: 8.205 5: 7.663 6: 8.214 7: 8.636 8: 9.069; the draft pass 0.864 ms
+2 requests' steps at K 7/7: 32; draft 2.946 ms, verify 14.250 ms, commit 0.025 ms (medians); 4.84 ids a step, 276.62 ids/s over the steps; ids hash 05e0ac98cad0c6b4
+2 requests' steps at K 3/3: 32; draft 1.524 ms, verify 9.354 ms, commit 0.021 ms (medians); 4.53 ids a step, 414.74 ids/s over the steps; ids hash 522bdc5fcaa26222
+== rows profile: 2 requests at K 7/7
+16-row list: 13.679 ms wall (profiled)
+16-row list d0: 13.517 ms span on the device, 12.697 ms of 752 launches, 0.820 ms between them
+16-row list d1: 13.525 ms span on the device, 12.718 ms of 747 launches, 0.807 ms between them
+16-row list on the devices: 25.415 ms of launches (sum), by kernel:
+     2.862 ms  d0 q4_moe_gate_up x40
+     2.803 ms  d1 q4_moe_gate_up x40
+     1.563 ms  d0 gemm_sm x80
+     1.551 ms  d1 gemm_sm x80
+     1.516 ms  d1 q4_moe_finish_mail x40
+     1.481 ms  d0 q4_moe_down x40
+     1.448 ms  d1 q4_moe_down x40
+     1.304 ms  d0 q4_moe_finish_mail x40
+     0.965 ms  d0 q4_hc_up_mix x81
+     0.948 ms  d1 q4_hc_up_mix x81
+     0.760 ms  d0 q4_hc_down_i8 x81
+     0.729 ms  d1 q4_hc_down_i8 x81
+     0.658 ms  d0 q4_qsa_attn x10
+     0.644 ms  d1 q4_qsa_attn x10
+     0.547 ms  d0 gdn_step x30
+     0.537 ms  d1 gdn_step x30
+     0.496 ms  d0 gemv_bf16 x81
+     0.490 ms  d1 gemv_bf16 x81
+     0.463 ms  d0 gemm_sm_i8w x1
+     0.463 ms  d1 gemm_sm_i8w x1
+     0.415 ms  d1 tp_sum x40
+     0.386 ms  d0 tp_sum x40
+     0.269 ms  d0 q4_moe_plan x40
+     0.261 ms  d1 q4_moe_plan x40
+     0.184 ms  d0 q4_qsa_select_cand x20
+     0.179 ms  d1 q4_qsa_select_cand x20
+     0.168 ms  d0 q4_route x40
+     0.164 ms  d1 q4_route x40
+     0.109 ms  d0 q4_qsa_prep x20
+     0.107 ms  d1 q4_qsa_prep x20
+     0.096 ms  d0 q4_qsa_reduce x10
+     0.094 ms  d1 q4_qsa_reduce x10
+     0.087 ms  d0 prep_gated_head x30
+     0.087 ms  d0 attn_prep_kv8 x10
+     0.086 ms  d1 attn_prep_kv8 x10
+     0.086 ms  d1 prep_gated_head x30
+     0.067 ms  d0 q4_qsa_score x20
+     0.065 ms  d1 q4_qsa_score x20
+     0.035 ms  d0 q4_qsa_cand x20
+     0.034 ms  d1 q4_qsa_cand x20
+     0.021 ms  d1 tp_argmax_stage1 x1
+     0.018 ms  d0 q4_hc_combine_norm x3
+     0.018 ms  d0 tp_argmax_stage2 x2
+     0.017 ms  d1 tp_argmax_stage2 x2
+     0.016 ms  d0 q4_pf_ple_gate x2
+     0.016 ms  d1 q4_pf_ple_gate x2
+     0.015 ms  d0 tp_argmax_stage1 x1
+     0.013 ms  d1 embed_gather x1
+     0.013 ms  d0 embed_gather x1
+     0.011 ms  d1 q4_hc_combine_norm x3
+     0.011 ms  d0 q4_ple_gather x2
+     0.011 ms  d1 q4_ple_gather x2
+     0.010 ms  d0 tap_mean x5
+     0.009 ms  d1 q4_pf_ple_conv x2
+     0.007 ms  d0 q4_pf_ple_conv x2
+the linears and crossings by binary:
+     0.825 ms  d0 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (20.6 us a launch)
+     0.160 ms  d0 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (16.0 us a launch)
+     0.577 ms  d0 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.2 us a launch)
+     0.386 ms  d0 tp_cross_M16_K2048_G16_S1_X_R0_sum_W32_HCT x40 (9.7 us a launch)
+     0.824 ms  d1 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (20.6 us a launch)
+     0.158 ms  d1 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (15.8 us a launch)
+     0.570 ms  d1 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.0 us a launch)
+     0.415 ms  d1 tp_cross_M16_K2048_G16_S1_X_R1_sum_W32_HCT x40 (10.4 us a launch)
+3 requests' steps at K 3/3/3: 32; draft 2.868 ms, verify 14.281 ms, commit 0.030 ms (medians); 7.00 ids a step, 409.08 ids/s over the steps; ids hash bdca3ec63a121c1a
+3 requests' steps at K 7/3/3: 32; draft 2.895 ms, verify 14.615 ms, commit 0.031 ms (medians); 7.09 ids a step, 403.91 ids/s over the steps; ids hash 863bff20d1b986c3
+4 requests' steps at K 3/3/3/3: 32; draft 2.897 ms, verify 14.499 ms, commit 0.037 ms (medians); 9.78 ids a step, 561.75 ids/s over the steps; ids hash aa33054ce21b2fa2
+== rows profile: 4 requests at K 3/3/3/3
+16-row list: 14.790 ms wall (profiled)
+16-row list d0: 14.609 ms span on the device, 13.831 ms of 724 launches, 0.778 ms between them
+16-row list d1: 14.616 ms span on the device, 13.838 ms of 719 launches, 0.778 ms between them
+16-row list on the devices: 27.669 ms of launches (sum), by kernel:
+     3.614 ms  d0 q4_moe_gate_up x40
+     3.605 ms  d1 q4_moe_gate_up x40
+     1.750 ms  d1 q4_moe_down x40
+     1.739 ms  d0 q4_moe_down x40
+     1.567 ms  d1 gemm_sm x80
+     1.565 ms  d0 gemm_sm x80
+     1.407 ms  d1 q4_moe_finish_mail x40
+     1.381 ms  d0 q4_moe_finish_mail x40
+     0.969 ms  d0 q4_hc_up_mix x81
+     0.965 ms  d1 q4_hc_up_mix x81
+     0.740 ms  d0 q4_hc_down_i8 x81
+     0.732 ms  d1 q4_hc_down_i8 x81
+     0.681 ms  d0 q4_qsa_attn x10
+     0.681 ms  d1 q4_qsa_attn x10
+     0.651 ms  d0 gdn_step x30
+     0.645 ms  d1 gdn_step x30
+     0.506 ms  d0 gemv_bf16 x81
+     0.503 ms  d1 gemv_bf16 x81
+     0.463 ms  d1 gemm_sm_i8w x1
+     0.462 ms  d0 gemm_sm_i8w x1
+     0.411 ms  d1 tp_sum x40
+     0.396 ms  d0 tp_sum x40
+     0.269 ms  d0 q4_moe_plan x40
+     0.266 ms  d1 q4_moe_plan x40
+     0.172 ms  d0 q4_route x40
+     0.169 ms  d1 q4_route x40
+     0.106 ms  d0 q4_qsa_select_cand x10
+     0.105 ms  d1 q4_qsa_select_cand x10
+     0.097 ms  d0 q4_qsa_reduce x10
+     0.097 ms  d1 q4_qsa_reduce x10
+     0.089 ms  d1 prep_gated_head x30
+     0.087 ms  d0 prep_gated_head x30
+     0.085 ms  d1 attn_prep_kv8 x10
+     0.084 ms  d0 attn_prep_kv8 x10
+     0.077 ms  d0 q4_qsa_prep x10
+     0.076 ms  d1 q4_qsa_prep x10
+     0.052 ms  d0 q4_pf_ple_gate x4
+     0.041 ms  d1 q4_pf_ple_gate x4
+     0.036 ms  d0 q4_qsa_cand x10
+     0.036 ms  d1 q4_qsa_cand x10
+     0.030 ms  d1 q4_qsa_score x10
+     0.030 ms  d0 q4_qsa_score x10
+     0.024 ms  d1 q4_pf_ple_conv x4
+     0.021 ms  d1 tp_argmax_stage1 x1
+     0.020 ms  d0 q4_ple_gather x4
+     0.020 ms  d1 q4_ple_gather x4
+     0.019 ms  d1 tp_argmax_stage2 x4
+     0.019 ms  d0 tp_argmax_stage2 x4
+     0.015 ms  d0 tp_argmax_stage1 x1
+     0.014 ms  d0 q4_pf_ple_conv x4
+     0.014 ms  d0 q4_pf_ple_ring x4
+     0.013 ms  d0 embed_gather x1
+     0.012 ms  d1 embed_gather x1
+     0.012 ms  d1 q4_hc_combine_norm x3
+     0.011 ms  d0 q4_hc_combine_norm x3
+     0.010 ms  d0 tap_mean x5
+     0.007 ms  d1 q4_pf_ple_ring x4
+the linears and crossings by binary:
+     0.832 ms  d0 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (20.8 us a launch)
+     0.159 ms  d0 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (15.9 us a launch)
+     0.574 ms  d0 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.1 us a launch)
+     0.396 ms  d0 tp_cross_M16_K2048_G16_S1_X_R0_sum_W32_HCT x40 (9.9 us a launch)
+     0.836 ms  d1 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (20.9 us a launch)
+     0.160 ms  d1 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (16.0 us a launch)
+     0.571 ms  d1 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.0 us a launch)
+     0.411 ms  d1 tp_cross_M16_K2048_G16_S1_X_R1_sum_W32_HCT x40 (10.3 us a launch)
+5 requests' steps at K 3/3/3/3/3: 32; draft 4.194 ms, verify 22.685 ms, commit 0.041 ms (medians); 12.34 ids a step, 458.77 ids/s over the steps; ids hash 35acf148c62a2d2f
+6 requests' steps at K 3/3/3/3/3/3: 32; draft 4.384 ms, verify 23.793 ms, commit 0.057 ms (medians); 14.84 ids a step, 526.12 ids/s over the steps; ids hash 992b5c314d54988b
+== rows profile: 4 requests at K 3/3/3/3, the group from slot 0 of 6 requests
+16-row list: 14.823 ms wall (profiled)
+16-row list d0: 14.649 ms span on the device, 13.874 ms of 724 launches, 0.776 ms between them
+16-row list d1: 14.650 ms span on the device, 13.864 ms of 719 launches, 0.786 ms between them
+16-row list on the devices: 27.738 ms of launches (sum), by kernel:
+     3.624 ms  d0 q4_moe_gate_up x40
+     3.620 ms  d1 q4_moe_gate_up x40
+     1.756 ms  d1 q4_moe_down x40
+     1.741 ms  d0 q4_moe_down x40
+     1.578 ms  d1 gemm_sm x80
+     1.569 ms  d0 gemm_sm x80
+     1.394 ms  d1 q4_moe_finish_mail x40
+     1.374 ms  d0 q4_moe_finish_mail x40
+     0.985 ms  d0 q4_hc_up_mix x81
+     0.967 ms  d1 q4_hc_up_mix x81
+     0.741 ms  d0 q4_hc_down_i8 x81
+     0.731 ms  d1 q4_hc_down_i8 x81
+     0.684 ms  d1 q4_qsa_attn x10
+     0.682 ms  d0 q4_qsa_attn x10
+     0.652 ms  d0 gdn_step x30
+     0.644 ms  d1 gdn_step x30
+     0.505 ms  d1 gemv_bf16 x81
+     0.505 ms  d0 gemv_bf16 x81
+     0.463 ms  d1 gemm_sm_i8w x1
+     0.461 ms  d0 gemm_sm_i8w x1
+     0.408 ms  d0 tp_sum x40
+     0.403 ms  d1 tp_sum x40
+     0.274 ms  d0 q4_moe_plan x40
+     0.267 ms  d1 q4_moe_plan x40
+     0.171 ms  d0 q4_route x40
+     0.171 ms  d1 q4_route x40
+     0.106 ms  d0 q4_qsa_select_cand x10
+     0.106 ms  d1 q4_qsa_select_cand x10
+     0.098 ms  d1 q4_qsa_reduce x10
+     0.097 ms  d0 q4_qsa_reduce x10
+     0.092 ms  d1 prep_gated_head x30
+     0.088 ms  d0 prep_gated_head x30
+     0.087 ms  d1 attn_prep_kv8 x10
+     0.086 ms  d0 attn_prep_kv8 x10
+     0.077 ms  d0 q4_qsa_prep x10
+     0.076 ms  d1 q4_qsa_prep x10
+     0.055 ms  d0 q4_pf_ple_gate x4
+     0.044 ms  d1 q4_pf_ple_gate x4
+     0.036 ms  d0 q4_qsa_cand x10
+     0.036 ms  d1 q4_qsa_cand x10
+     0.030 ms  d1 q4_qsa_score x10
+     0.030 ms  d0 q4_qsa_score x10
+     0.022 ms  d1 tp_argmax_stage1 x1
+     0.020 ms  d0 q4_ple_gather x4
+     0.020 ms  d1 q4_ple_gather x4
+     0.019 ms  d1 tp_argmax_stage2 x4
+     0.019 ms  d0 tp_argmax_stage2 x4
+     0.015 ms  d0 tp_argmax_stage1 x1
+     0.014 ms  d1 q4_pf_ple_conv x4
+     0.013 ms  d1 q4_pf_ple_ring x4
+     0.012 ms  d0 embed_gather x1
+     0.012 ms  d1 embed_gather x1
+     0.012 ms  d0 q4_pf_ple_ring x4
+     0.011 ms  d0 q4_pf_ple_conv x4
+     0.011 ms  d0 q4_hc_combine_norm x3
+     0.011 ms  d1 q4_hc_combine_norm x3
+     0.010 ms  d0 tap_mean x5
+the linears and crossings by binary:
+     0.834 ms  d0 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (20.9 us a launch)
+     0.160 ms  d0 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (16.0 us a launch)
+     0.575 ms  d0 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.2 us a launch)
+     0.408 ms  d0 tp_cross_M16_K2048_G16_S1_X_R0_sum_W32_HCT x40 (10.2 us a launch)
+     0.838 ms  d1 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (20.9 us a launch)
+     0.159 ms  d1 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (15.9 us a launch)
+     0.581 ms  d1 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.4 us a launch)
+     0.403 ms  d1 tp_cross_M16_K2048_G16_S1_X_R1_sum_W32_HCT x40 (10.1 us a launch)
+== rows profile: 2 requests at K 3/3, the group from slot 4 of 6 requests
+8-row list: 9.826 ms wall (profiled)
+8-row list d0: 9.673 ms span on the device, 8.887 ms of 793 launches, 0.786 ms between them
+8-row list d1: 9.642 ms span on the device, 8.853 ms of 788 launches, 0.788 ms between them
+8-row list on the devices: 17.740 ms of launches (sum), by kernel:
+     1.936 ms  d1 q4_moe_gate_up x40
+     1.935 ms  d0 q4_moe_gate_up x40
+     1.150 ms  d1 gemm_sm x80
+     1.148 ms  d0 gemm_sm x80
+     0.840 ms  d0 q4_moe_down x40
+     0.834 ms  d1 q4_moe_down x40
+     0.676 ms  d1 q4_hc_up_mix x81
+     0.671 ms  d0 q4_hc_up_mix x81
+     0.634 ms  d0 q4_moe_finish_mail x40
+     0.600 ms  d1 q4_moe_finish_mail x40
+     0.591 ms  d1 q4_hc_down_i8 x81
+     0.588 ms  d0 q4_hc_down_i8 x81
+     0.514 ms  d1 gemv_bf16 x81
+     0.512 ms  d0 gemv_bf16 x81
+     0.446 ms  d1 gemm_sm_i8w x1
+     0.445 ms  d0 gemm_sm_i8w x1
+     0.383 ms  d1 q4_hc_combine_norm x82
+     0.359 ms  d0 q4_qsa_attn x10
+     0.359 ms  d1 q4_qsa_attn x10
+     0.356 ms  d1 gdn_step x30
+     0.348 ms  d0 gdn_step x30
+     0.344 ms  d0 q4_hc_combine_norm x82
+     0.213 ms  d0 tp_sum x40
+     0.176 ms  d1 tp_sum x40
+     0.164 ms  d0 q4_moe_plan x40
+     0.163 ms  d1 q4_route x40
+     0.162 ms  d0 q4_route x40
+     0.156 ms  d1 q4_moe_plan x40
+     0.093 ms  d1 q4_qsa_select_cand x10
+     0.093 ms  d0 q4_qsa_select_cand x10
+     0.088 ms  d1 q4_qsa_reduce x10
+     0.088 ms  d0 q4_qsa_reduce x10
+     0.081 ms  d0 prep_gated_head x30
+     0.080 ms  d1 prep_gated_head x30
+     0.078 ms  d1 attn_prep_kv8 x10
+     0.077 ms  d0 attn_prep_kv8 x10
+     0.062 ms  d0 q4_qsa_prep x10
+     0.061 ms  d1 q4_qsa_prep x10
+     0.027 ms  d0 q4_qsa_score x10
+     0.026 ms  d1 q4_qsa_score x10
+     0.021 ms  d1 q4_qsa_cand x10
+     0.020 ms  d0 q4_qsa_cand x10
+     0.015 ms  d0 q4_pf_ple_gate x2
+     0.015 ms  d1 q4_pf_ple_gate x2
+     0.012 ms  d1 embed_gather x1
+     0.012 ms  d0 embed_gather x1
+     0.012 ms  d1 tp_argmax_stage1 x1
+     0.010 ms  d1 q4_ple_gather x2
+     0.010 ms  d0 q4_ple_gather x2
+     0.009 ms  d1 tp_argmax_stage2 x2
+     0.009 ms  d0 tp_argmax_stage2 x2
+     0.009 ms  d0 tap_mean x5
+     0.009 ms  d0 tp_argmax_stage1 x1
+     0.005 ms  d1 q4_pf_ple_conv x2
+     0.005 ms  d0 q4_pf_ple_conv x2
+     0.003 ms  d1 q4_pf_ple_ring x2
+     0.003 ms  d0 q4_pf_ple_ring x2
+the linears and crossings by binary:
+     0.525 ms  d0 gemm_sm_M8_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (13.1 us a launch)
+     0.124 ms  d0 gemm_sm_M8_K2048_N4608_S2_L0_ko_mg_b2d x10 (12.4 us a launch)
+     0.499 ms  d0 gemm_sm_M8_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (16.6 us a launch)
+     0.213 ms  d0 tp_cross_M8_K2048_G16_S1_X_R0_sum_W32 x40 (5.3 us a launch)
+     0.528 ms  d1 gemm_sm_M8_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (13.2 us a launch)
+     0.124 ms  d1 gemm_sm_M8_K2048_N4608_S2_L0_ko_mg_b2d x10 (12.4 us a launch)
+     0.497 ms  d1 gemm_sm_M8_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (16.6 us a launch)
+     0.176 ms  d1 tp_cross_M8_K2048_G16_S1_X_R1_sum_W32 x40 (4.4 us a launch)
+7 requests' steps at K 3/3/3/3/3/3/3: 32; draft 5.543 ms, verify 28.444 ms, commit 0.066 ms (medians); 17.22 ids a step, 504.77 ids/s over the steps; ids hash b10d9dac792fcb15
+8 requests' steps at K 3/3/3/3/3/3/3/3: 32; draft 5.649 ms, verify 28.760 ms, commit 0.074 ms (medians); 19.06 ids a step, 551.79 ids/s over the steps; ids hash 8947e1e256d75010
+== rows profile: 4 requests at K 3/3/3/3, the group from slot 0 of 8 requests
+16-row list: 14.824 ms wall (profiled)
+16-row list d0: 14.647 ms span on the device, 13.871 ms of 724 launches, 0.776 ms between them
+16-row list d1: 14.640 ms span on the device, 13.865 ms of 719 launches, 0.775 ms between them
+16-row list on the devices: 27.736 ms of launches (sum), by kernel:
+     3.623 ms  d0 q4_moe_gate_up x40
+     3.615 ms  d1 q4_moe_gate_up x40
+     1.740 ms  d0 q4_moe_down x40
+     1.740 ms  d1 q4_moe_down x40
+     1.575 ms  d1 gemm_sm x80
+     1.571 ms  d0 gemm_sm x80
+     1.391 ms  d1 q4_moe_finish_mail x40
+     1.372 ms  d0 q4_moe_finish_mail x40
+     0.979 ms  d1 q4_hc_up_mix x81
+     0.974 ms  d0 q4_hc_up_mix x81
+     0.746 ms  d0 q4_hc_down_i8 x81
+     0.744 ms  d1 q4_hc_down_i8 x81
+     0.683 ms  d0 q4_qsa_attn x10
+     0.683 ms  d1 q4_qsa_attn x10
+     0.656 ms  d0 gdn_step x30
+     0.645 ms  d1 gdn_step x30
+     0.503 ms  d1 gemv_bf16 x81
+     0.500 ms  d0 gemv_bf16 x81
+     0.463 ms  d1 gemm_sm_i8w x1
+     0.462 ms  d0 gemm_sm_i8w x1
+     0.406 ms  d0 tp_sum x40
+     0.404 ms  d1 tp_sum x40
+     0.275 ms  d0 q4_moe_plan x40
+     0.270 ms  d1 q4_moe_plan x40
+     0.172 ms  d1 q4_route x40
+     0.171 ms  d0 q4_route x40
+     0.106 ms  d0 q4_qsa_select_cand x10
+     0.106 ms  d1 q4_qsa_select_cand x10
+     0.098 ms  d1 q4_qsa_reduce x10
+     0.097 ms  d0 q4_qsa_reduce x10
+     0.091 ms  d0 prep_gated_head x30
+     0.090 ms  d1 prep_gated_head x30
+     0.086 ms  d1 attn_prep_kv8 x10
+     0.084 ms  d0 attn_prep_kv8 x10
+     0.076 ms  d0 q4_qsa_prep x10
+     0.074 ms  d1 q4_qsa_prep x10
+     0.054 ms  d1 q4_pf_ple_gate x4
+     0.054 ms  d0 q4_pf_ple_gate x4
+     0.036 ms  d0 q4_qsa_cand x10
+     0.036 ms  d1 q4_qsa_cand x10
+     0.030 ms  d0 q4_qsa_score x10
+     0.029 ms  d1 q4_qsa_score x10
+     0.022 ms  d1 tp_argmax_stage1 x1
+     0.020 ms  d0 q4_ple_gather x4
+     0.019 ms  d1 tp_argmax_stage2 x4
+     0.019 ms  d0 tp_argmax_stage2 x4
+     0.019 ms  d1 q4_ple_gather x4
+     0.016 ms  d1 q4_pf_ple_conv x4
+     0.016 ms  d0 q4_pf_ple_conv x4
+     0.015 ms  d0 tp_argmax_stage1 x1
+     0.013 ms  d1 embed_gather x1
+     0.013 ms  d0 embed_gather x1
+     0.012 ms  d0 q4_pf_ple_ring x4
+     0.012 ms  d0 q4_hc_combine_norm x3
+     0.011 ms  d1 q4_hc_combine_norm x3
+     0.010 ms  d0 tap_mean x5
+     0.008 ms  d1 q4_pf_ple_ring x4
+the linears and crossings by binary:
+     0.835 ms  d0 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (20.9 us a launch)
+     0.162 ms  d0 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (16.2 us a launch)
+     0.573 ms  d0 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.1 us a launch)
+     0.406 ms  d0 tp_cross_M16_K2048_G16_S1_X_R0_sum_W32_HCT x40 (10.2 us a launch)
+     0.836 ms  d1 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (20.9 us a launch)
+     0.160 ms  d1 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (16.0 us a launch)
+     0.579 ms  d1 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.3 us a launch)
+     0.404 ms  d1 tp_cross_M16_K2048_G16_S1_X_R1_sum_W32_HCT x40 (10.1 us a launch)
+== rows profile: 4 requests at K 3/3/3/3, the group from slot 4 of 8 requests
+16-row list: 14.741 ms wall (profiled)
+16-row list d0: 14.558 ms span on the device, 13.786 ms of 724 launches, 0.772 ms between them
+16-row list d1: 14.565 ms span on the device, 13.786 ms of 719 launches, 0.779 ms between them
+16-row list on the devices: 27.573 ms of launches (sum), by kernel:
+     3.581 ms  d1 q4_moe_gate_up x40
+     3.579 ms  d0 q4_moe_gate_up x40
+     1.722 ms  d0 q4_moe_down x40
+     1.720 ms  d1 q4_moe_down x40
+     1.574 ms  d1 gemm_sm x80
+     1.572 ms  d0 gemm_sm x80
+     1.377 ms  d0 q4_moe_finish_mail x40
+     1.372 ms  d1 q4_moe_finish_mail x40
+     0.987 ms  d0 q4_hc_up_mix x81
+     0.971 ms  d1 q4_hc_up_mix x81
+     0.744 ms  d0 q4_hc_down_i8 x81
+     0.738 ms  d1 q4_hc_down_i8 x81
+     0.675 ms  d1 q4_qsa_attn x10
+     0.674 ms  d0 q4_qsa_attn x10
+     0.649 ms  d1 gdn_step x30
+     0.646 ms  d0 gdn_step x30
+     0.508 ms  d1 gemv_bf16 x81
+     0.507 ms  d0 gemv_bf16 x81
+     0.462 ms  d1 gemm_sm_i8w x1
+     0.461 ms  d0 gemm_sm_i8w x1
+     0.421 ms  d1 tp_sum x40
+     0.390 ms  d0 tp_sum x40
+     0.271 ms  d1 q4_moe_plan x40
+     0.270 ms  d0 q4_moe_plan x40
+     0.171 ms  d1 q4_route x40
+     0.170 ms  d0 q4_route x40
+     0.098 ms  d1 q4_qsa_reduce x10
+     0.097 ms  d0 q4_qsa_reduce x10
+     0.096 ms  d1 q4_qsa_select_cand x10
+     0.096 ms  d0 q4_qsa_select_cand x10
+     0.091 ms  d0 prep_gated_head x30
+     0.091 ms  d1 prep_gated_head x30
+     0.087 ms  d0 attn_prep_kv8 x10
+     0.086 ms  d1 attn_prep_kv8 x10
+     0.077 ms  d0 q4_qsa_prep x10
+     0.075 ms  d1 q4_qsa_prep x10
+     0.053 ms  d0 q4_pf_ple_gate x4
+     0.047 ms  d1 q4_pf_ple_gate x4
+     0.036 ms  d0 q4_qsa_cand x10
+     0.036 ms  d1 q4_qsa_cand x10
+     0.030 ms  d1 q4_qsa_score x10
+     0.030 ms  d0 q4_qsa_score x10
+     0.022 ms  d1 tp_argmax_stage1 x1
+     0.020 ms  d1 q4_ple_gather x4
+     0.020 ms  d0 q4_ple_gather x4
+     0.020 ms  d1 tp_argmax_stage2 x4
+     0.019 ms  d0 tp_argmax_stage2 x4
+     0.019 ms  d0 q4_pf_ple_conv x4
+     0.017 ms  d1 q4_pf_ple_conv x4
+     0.015 ms  d0 tp_argmax_stage1 x1
+     0.013 ms  d0 embed_gather x1
+     0.013 ms  d1 embed_gather x1
+     0.012 ms  d0 q4_pf_ple_ring x4
+     0.012 ms  d0 q4_hc_combine_norm x3
+     0.011 ms  d1 q4_hc_combine_norm x3
+     0.011 ms  d1 q4_pf_ple_ring x4
+     0.010 ms  d0 tap_mean x5
+the linears and crossings by binary:
+     0.839 ms  d0 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (21.0 us a launch)
+     0.159 ms  d0 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (15.9 us a launch)
+     0.574 ms  d0 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.1 us a launch)
+     0.390 ms  d0 tp_cross_M16_K2048_G16_S1_X_R0_sum_W32_HCT x40 (9.7 us a launch)
+     0.840 ms  d1 gemm_sm_M16_K2048_N2048_S1_L0_wg_mg_b2d_tp x40 (21.0 us a launch)
+     0.159 ms  d1 gemm_sm_M16_K2048_N4608_S2_L0_ko_mg_g256_b2d x10 (15.9 us a launch)
+     0.574 ms  d1 gemm_sm_M16_K2048_N6144_S1_L0_ko_mg_g256_b2d x30 (19.1 us a launch)
+     0.421 ms  d1 tp_cross_M16_K2048_G16_S1_X_R1_sum_W32_HCT x40 (10.5 us a launch)

@@ -1,0 +1,10 @@
+t006h-6-r1 ids hash 125e9c7f0b5cb360 verify 8.919 err=0
+t006h-3-r1 ids hash 125e9c7f0b5cb360 verify 8.978 err=0
+t006h-off-r1 ids hash 125e9c7f0b5cb360 verify 9.116 err=0
+t006h-6-r2 ids hash 125e9c7f0b5cb360 verify 8.984 err=0
+t006h-3-r2 ids hash 125e9c7f0b5cb360 verify 8.980 err=0
+t006h-off-r2 ids hash 125e9c7f0b5cb360 verify 9.107 err=0
+t006h-6-r3 ids hash 125e9c7f0b5cb360 verify 8.971 err=0
+t006h-3-r3 ids hash 125e9c7f0b5cb360 verify 9.052 err=0
+t006h-off-r3 ids hash 125e9c7f0b5cb360 verify 9.068 err=0
+iais-serve back after 55s; chat reply chars=3 (try 1); config same

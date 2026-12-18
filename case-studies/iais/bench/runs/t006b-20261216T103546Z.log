@@ -1,0 +1,70 @@
+bench-hc-norm-tree (q4m): 96 launches a list over 48 norm weight copies
+bench-hc-norm-tree: M  1: q4_hc_combine_norm_M1_S8_T0_D2048L256 3.48 us, q4_hc_combine_norm_M1_S8_D2048L256 2.76 us a launch (1.263x), bitwise
+bench-hc-norm-tree: M  2: q4_hc_combine_norm_M2_S8_T0_D2048L256 3.32 us, q4_hc_combine_norm_M2_S8_D2048L256 2.68 us a launch (1.237x), bitwise
+bench-hc-norm-tree: M  4: q4_hc_combine_norm_M4_S8_T0_D2048L256 3.36 us, q4_hc_combine_norm_M4_S8_D2048L256 2.71 us a launch (1.241x), bitwise
+bench-hc-norm-tree: M  8: q4_hc_combine_norm_M8_S8_T0_D2048L256 3.43 us, q4_hc_combine_norm_M8_S8_D2048L256 2.77 us a launch (1.239x), bitwise
+bench-hc-norm-tree: M 16: q4_hc_combine_norm_M16_S8_T0_D2048L256 3.79 us, q4_hc_combine_norm_M16_S8_D2048L256 3.07 us a launch (1.232x), bitwise
+bench-hc-norm-tree: M  1: q4_hc_combine_norm_M1_Y_T0_D2048L256 2.85 us, q4_hc_combine_norm_M1_Y_D2048L256 2.25 us a launch (1.265x), bitwise
+bench-hc-norm-tree: M  2: q4_hc_combine_norm_M2_Y_T0_D2048L256 2.86 us, q4_hc_combine_norm_M2_Y_D2048L256 2.26 us a launch (1.267x), bitwise
+bench-hc-norm-tree: M  4: q4_hc_combine_norm_M4_Y_T0_D2048L256 2.90 us, q4_hc_combine_norm_M4_Y_D2048L256 2.30 us a launch (1.260x), bitwise
+bench-hc-norm-tree: M  8: q4_hc_combine_norm_M8_Y_T0_D2048L256 2.92 us, q4_hc_combine_norm_M8_Y_D2048L256 2.30 us a launch (1.266x), bitwise
+bench-hc-norm-tree: M 16: q4_hc_combine_norm_M16_Y_T0_D2048L256 3.07 us, q4_hc_combine_norm_M16_Y_D2048L256 2.42 us a launch (1.268x), bitwise
+--bench-hc-norm-tree exit 0
+bench-hc8: 96 launches a list over 48 weight copies, 3 warm-up replays, 3 rounds of 20 replays interleaved A / B; the median round. One card; a tensor-parallel card runs the same shapes (the mixers are replicated)
+bench-hc8: down||inject {10240, 336} M 1: gemv_bf16_M1_K10240_N336_C16_S16 15.27 us, q4_hc_down_i8_M1_N336_KS32 8.95 us a launch (1.71x; rounds 15.27 / 15.26 / 15.28 vs 8.97 / 8.95 / 8.94)
+bench-hc8: down||inject {10240, 336}, lead 4 (the activations written) M 1: q4_hc_down_i8_M1_N336_KS32 9.01 us, q4_hc_down_i8_M1_N336_KS32_A 9.16 us a launch (0.98x; rounds 9.00 / 9.01 / 9.01 vs 9.18 / 9.16 / 9.15)
+bench-hc8: M 1: lead 4's pair bitwise the lists'
+bench-hc8: down||inject + up-mix _I (the pair), lead 4 M 1: q4_hc_down_i8_M1_N336_KS32 + q4_hc_up_mix_M1_I_Q8_B 17.63 us, q4_hc_down_i8_M1_N336_KS32_A + q4_hc_up_mix_M1_I_Q8_B_A 17.16 us a launch (1.03x; rounds 17.64 / 17.63 / 17.63 vs 17.16 / 17.16 / 17.16)
+bench-hc8: down||inject {10240, 336} M 2: gemv_bf16_M2_K10240_N336_C16_S16 15.84 us, q4_hc_down_i8_M2_N336_KS32 8.85 us a launch (1.79x; rounds 15.84 / 15.85 / 15.83 vs 8.84 / 8.86 / 8.85)
+bench-hc8: down||inject {10240, 336}, lead 4 (the activations written) M 2: q4_hc_down_i8_M2_N336_KS32 8.83 us, q4_hc_down_i8_M2_N336_KS32_A 9.02 us a launch (0.98x; rounds 8.83 / 8.82 / 8.83 vs 9.02 / 9.02 / 9.02)
+bench-hc8: M 2: lead 4's pair bitwise the lists'
+bench-hc8: down||inject + up-mix _I (the pair), lead 4 M 2: q4_hc_down_i8_M2_N336_KS32 + q4_hc_up_mix_M2_I_Q8_B 18.26 us, q4_hc_down_i8_M2_N336_KS32_A + q4_hc_up_mix_M2_I_R2C16_Q8_B_A 20.07 us a launch (0.91x; rounds 18.26 / 18.26 / 18.26 vs 20.07 / 20.08 / 20.07)
+bench-hc8: down||inject {10240, 336} M 3: gemv_bf16_M3_K10240_N336_C16_S16 16.91 us, q4_hc_down_i8_M3_N336_KS32 8.90 us a launch (1.90x; rounds 16.91 / 16.91 / 16.91 vs 8.90 / 8.89 / 8.90)
+bench-hc8: down||inject {10240, 336}, lead 4 (the activations written) M 3: q4_hc_down_i8_M3_N336_KS32 8.89 us, q4_hc_down_i8_M3_N336_KS32_A 9.03 us a launch (0.98x; rounds 8.89 / 8.91 / 8.88 vs 9.03 / 9.05 / 9.02)
+bench-hc8: M 3: lead 4's pair bitwise the lists'
+bench-hc8: down||inject + up-mix _I (the pair), lead 4 M 3: q4_hc_down_i8_M3_N336_KS32 + q4_hc_up_mix_M3_I_Q8_B 18.63 us, q4_hc_down_i8_M3_N336_KS32_A + q4_hc_up_mix_M3_I_R3C16_Q8_B_A 20.96 us a launch (0.89x; rounds 18.63 / 18.64 / 18.62 vs 20.95 / 21.00 / 20.96)
+bench-hc8: down||inject {10240, 336} M 4: gemv_bf16_M4_K10240_N336_C16_S16 17.75 us, q4_hc_down_i8_M4_N336_KS32 8.88 us a launch (2.00x; rounds 17.79 / 17.74 / 17.75 vs 8.93 / 8.87 / 8.88)
+bench-hc8: down||inject {10240, 336}, lead 4 (the activations written) M 4: q4_hc_down_i8_M4_N336_KS32 8.88 us, q4_hc_down_i8_M4_N336_KS32_A 9.29 us a launch (0.96x; rounds 8.88 / 8.97 / 8.85 vs 9.29 / 10.19 / 9.25)
+bench-hc8: M 4: lead 4's pair bitwise the lists'
+bench-hc8: down||inject + up-mix _I (the pair), lead 4 M 4: q4_hc_down_i8_M4_N336_KS32 + q4_hc_up_mix_M4_I_Q8_B 22.08 us, q4_hc_down_i8_M4_N336_KS32_A + q4_hc_up_mix_M4_I_R4C16_Q8_B_A 21.88 us a launch (1.01x; rounds 22.08 / 22.10 / 22.08 vs 21.88 / 21.89 / 21.87)
+--bench-hc8 exit 0
+bench-hc-rows (q4m): 96 launches a list over 48 weight copies, 3 warm-up replays, 3 rounds of 20 replays interleaved A / B; the median round
+bench-hc-rows: N 272 M  4: q4_hc_down_i8_M4_N272_KS32_D2048L256 6.11 us, q4_hc_down_i8_M4_N272_KS32_R1_D2048L256 9.87 us a launch (0.62x), bitwise
+bench-hc-rows: N 272 M  4: q4_hc_down_i8_M4_N272_KS32_D2048L256 6.11 us, q4_hc_down_i8_M4_N272_KS32_R2_D2048L256 6.05 us a launch (1.01x), bitwise
+bench-hc-rows: N 272 M  5: q4_hc_down_i8_M5_N272_KS32_D2048L256 6.18 us, q4_hc_down_i8_M5_N272_KS32_R1_D2048L256 10.88 us a launch (0.57x), bitwise
+bench-hc-rows: N 272 M  6: q4_hc_down_i8_M6_N272_KS32_D2048L256 6.63 us, q4_hc_down_i8_M6_N272_KS32_R1_D2048L256 10.80 us a launch (0.61x), bitwise
+bench-hc-rows: N 272 M  6: q4_hc_down_i8_M6_N272_KS32_D2048L256 6.63 us, q4_hc_down_i8_M6_N272_KS32_R2_D2048L256 6.52 us a launch (1.02x), bitwise
+bench-hc-rows: N 272 M  7: q4_hc_down_i8_M7_N272_KS32_D2048L256 7.10 us, q4_hc_down_i8_M7_N272_KS32_R1_D2048L256 11.24 us a launch (0.63x), bitwise
+bench-hc-rows: N 272 M  8: q4_hc_down_i8_M8_N272_KS32_D2048L256 7.35 us, q4_hc_down_i8_M8_N272_KS32_R1_D2048L256 15.46 us a launch (0.48x), bitwise
+bench-hc-rows: N 272 M  8: q4_hc_down_i8_M8_N272_KS32_D2048L256 7.34 us, q4_hc_down_i8_M8_N272_KS32_R2_D2048L256 10.24 us a launch (0.72x), bitwise
+bench-hc-rows: N 272 M  8: q4_hc_down_i8_M8_N272_KS32_D2048L256 7.23 us, q4_hc_down_i8_M8_N272_KS32_R4_D2048L256 6.46 us a launch (1.12x), bitwise
+bench-hc-rows: N 272 M 16: q4_hc_down_i8_M16_N272_KS32_D2048L256 11.24 us, q4_hc_down_i8_M16_N272_KS32_R1_D2048L256 25.88 us a launch (0.43x), bitwise
+bench-hc-rows: N 272 M 16: q4_hc_down_i8_M16_N272_KS32_D2048L256 11.25 us, q4_hc_down_i8_M16_N272_KS32_R2_D2048L256 15.55 us a launch (0.72x), bitwise
+bench-hc-rows: N 272 M 16: q4_hc_down_i8_M16_N272_KS32_D2048L256 11.07 us, q4_hc_down_i8_M16_N272_KS32_R4_D2048L256 11.25 us a launch (0.98x), bitwise
+bench-hc-rows: N 272 M 16: q4_hc_down_i8_M16_N272_KS32_D2048L256 10.76 us, q4_hc_down_i8_M16_N272_KS32_R8_D2048L256 7.91 us a launch (1.36x), bitwise
+bench-hc-rows: N 256 M  4: q4_hc_down_i8_M4_N256_KS32_D2048L256 5.77 us, q4_hc_down_i8_M4_N256_KS32_R1_D2048L256 6.14 us a launch (0.94x), bitwise
+bench-hc-rows: N 256 M  4: q4_hc_down_i8_M4_N256_KS32_D2048L256 5.78 us, q4_hc_down_i8_M4_N256_KS32_R2_D2048L256 5.46 us a launch (1.06x), bitwise
+bench-hc-rows: N 256 M  5: q4_hc_down_i8_M5_N256_KS32_D2048L256 5.89 us, q4_hc_down_i8_M5_N256_KS32_R1_D2048L256 10.54 us a launch (0.56x), bitwise
+bench-hc-rows: N 256 M  6: q4_hc_down_i8_M6_N256_KS32_D2048L256 6.45 us, q4_hc_down_i8_M6_N256_KS32_R1_D2048L256 10.59 us a launch (0.61x), bitwise
+bench-hc-rows: N 256 M  6: q4_hc_down_i8_M6_N256_KS32_D2048L256 6.44 us, q4_hc_down_i8_M6_N256_KS32_R2_D2048L256 5.96 us a launch (1.08x), bitwise
+bench-hc-rows: N 256 M  7: q4_hc_down_i8_M7_N256_KS32_D2048L256 6.82 us, q4_hc_down_i8_M7_N256_KS32_R1_D2048L256 10.67 us a launch (0.64x), bitwise
+bench-hc-rows: N 256 M  8: q4_hc_down_i8_M8_N256_KS32_D2048L256 7.29 us, q4_hc_down_i8_M8_N256_KS32_R1_D2048L256 11.26 us a launch (0.65x), bitwise
+bench-hc-rows: N 256 M  8: q4_hc_down_i8_M8_N256_KS32_D2048L256 7.28 us, q4_hc_down_i8_M8_N256_KS32_R2_D2048L256 6.75 us a launch (1.08x), bitwise
+bench-hc-rows: N 256 M  8: q4_hc_down_i8_M8_N256_KS32_D2048L256 7.21 us, q4_hc_down_i8_M8_N256_KS32_R4_D2048L256 5.97 us a launch (1.21x), bitwise
+bench-hc-rows: N 256 M 16: q4_hc_down_i8_M16_N256_KS32_D2048L256 20.89 us, q4_hc_down_i8_M16_N256_KS32_R1_D2048L256 20.50 us a launch (1.02x), bitwise
+bench-hc-rows: N 256 M 16: q4_hc_down_i8_M16_N256_KS32_D2048L256 20.85 us, q4_hc_down_i8_M16_N256_KS32_R2_D2048L256 11.59 us a launch (1.80x), bitwise
+bench-hc-rows: N 256 M 16: q4_hc_down_i8_M16_N256_KS32_D2048L256 20.94 us, q4_hc_down_i8_M16_N256_KS32_R4_D2048L256 7.01 us a launch (2.99x), bitwise
+bench-hc-rows: N 256 M 16: q4_hc_down_i8_M16_N256_KS32_D2048L256 20.34 us, q4_hc_down_i8_M16_N256_KS32_R8_D2048L256 6.92 us a launch (2.94x), bitwise
+bench-hc-rows: pair M  5: q4_hc_down_i8_M5_N272_KS32_D2048L256 + q4_hc_up_mix_M5_I_Q8_B_D2048L256 16.77 us, q4_hc_down_i8_M5_N272_KS32_A_D2048L256 + q4_hc_up_mix_M5_I_Q8_B_KR8_A_D2048L256 14.06 us a pair (1.19x), bitwise
+bench-hc-rows: pair M  6: q4_hc_down_i8_M6_N272_KS32_R2_D2048L256 + q4_hc_up_mix_M6_I_Q8_B_D2048L256 17.45 us, q4_hc_down_i8_M6_N272_KS32_A_R2_D2048L256 + q4_hc_up_mix_M6_I_Q8_B_KR8_A_D2048L256 14.47 us a pair (1.21x), bitwise
+bench-hc-rows: pair M  7: q4_hc_down_i8_M7_N272_KS32_D2048L256 + q4_hc_up_mix_M7_I_Q8_B_D2048L256 18.72 us, q4_hc_down_i8_M7_N272_KS32_A_D2048L256 + q4_hc_up_mix_M7_I_Q8_B_KR8_A_D2048L256 15.78 us a pair (1.19x), bitwise
+bench-hc-rows: pair M  8: q4_hc_down_i8_M8_N272_KS32_R4_D2048L256 + q4_hc_up_mix_M8_I_Q8_B_D2048L256 18.92 us, q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256 + q4_hc_up_mix_M8_I_Q8_B_KR8_A_D2048L256 16.07 us a pair (1.18x), bitwise
+bench-hc-rows: pair M 16: q4_hc_down_i8_M16_N272_KS32_R8_D2048L256 + q4_hc_up_mix_M16_I_Q8_B_D2048L256 29.47 us, q4_hc_down_i8_M16_N272_KS32_A_R8_D2048L256 + q4_hc_up_mix_M16_I_Q8_B_KR16_A_D2048L256 21.60 us a pair (1.36x), bitwise
+bench-hc-rows: pair M  5: q4_hc_down_i8_M5_N256_KS32_D2048L256 + q4_hc_up_mix_M5_Q8_B_D2048L256 16.39 us, q4_hc_down_i8_M5_N256_KS32_A_D2048L256 + q4_hc_up_mix_M5_Q8_B_KR8_A_D2048L256 14.16 us a pair (1.16x), bitwise
+bench-hc-rows: pair M  6: q4_hc_down_i8_M6_N256_KS32_R2_D2048L256 + q4_hc_up_mix_M6_Q8_B_D2048L256 16.86 us, q4_hc_down_i8_M6_N256_KS32_A_R2_D2048L256 + q4_hc_up_mix_M6_Q8_B_KR8_A_D2048L256 13.89 us a pair (1.21x), bitwise
+bench-hc-rows: pair M  7: q4_hc_down_i8_M7_N256_KS32_D2048L256 + q4_hc_up_mix_M7_Q8_B_D2048L256 18.44 us, q4_hc_down_i8_M7_N256_KS32_A_D2048L256 + q4_hc_up_mix_M7_Q8_B_KR8_A_D2048L256 15.69 us a pair (1.17x), bitwise
+bench-hc-rows: pair M  8: q4_hc_down_i8_M8_N256_KS32_R4_D2048L256 + q4_hc_up_mix_M8_Q8_B_D2048L256 18.27 us, q4_hc_down_i8_M8_N256_KS32_A_R4_D2048L256 + q4_hc_up_mix_M8_Q8_B_KR8_A_D2048L256 15.35 us a pair (1.19x), bitwise
+bench-hc-rows: pair M 16: q4_hc_down_i8_M16_N256_KS32_R8_D2048L256 + q4_hc_up_mix_M16_Q8_B_D2048L256 28.37 us, q4_hc_down_i8_M16_N256_KS32_A_R8_D2048L256 + q4_hc_up_mix_M16_Q8_B_KR16_A_D2048L256 20.73 us a pair (1.37x), bitwise
+bench-hc-rows: 16-row pair N 272: R2 + KR8 28.48 us, R8 + KR16 20.45 us a pair (1.39x), bitwise
+bench-hc-rows: 16-row pair N 256: R2 + KR8 24.81 us, R8 + KR16 19.34 us a pair (1.28x), bitwise
+--bench-hc-rows exit 0

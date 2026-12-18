@@ -1,0 +1,33 @@
+device Intel(R) Arc(TM) Pro B70 Graphics, 1 devices visible; timestamp 52.000 ns a tick
+
+P-018: 1000 dependent empty launches in one regular in-order list (median of 15)
+  wg    1 x  16 lanes, no events: 0.640 us a launch (host)
+  wg    1 x  16 lanes, events : 1.486 us a launch (host); device: kernel 0.464 us + gap 0.973 us
+  wg    1 x 256 lanes, no events: 0.476 us a launch (host)
+  wg    1 x 256 lanes, events : 1.449 us a launch (host); device: kernel 0.463 us + gap 0.974 us
+  wg   32 x  16 lanes, no events: 0.478 us a launch (host)
+  wg   32 x  16 lanes, events : 1.449 us a launch (host); device: kernel 0.463 us + gap 0.973 us
+  wg   32 x 256 lanes, no events: 0.543 us a launch (host)
+  wg   32 x 256 lanes, events : 1.452 us a launch (host); device: kernel 0.463 us + gap 0.974 us
+  wg  128 x  16 lanes, no events: 0.544 us a launch (host)
+  wg  128 x  16 lanes, events : 1.453 us a launch (host); device: kernel 0.464 us + gap 0.973 us
+  wg  128 x 256 lanes, no events: 0.544 us a launch (host)
+  wg  128 x 256 lanes, events : 1.453 us a launch (host); device: kernel 0.463 us + gap 0.974 us
+
+P-019: K software grid barriers in one launch of W work-groups x 256 lanes (median of 15)
+  W    8: launch 692.1 us (K 0: 0.52 us) -> 0.346 us a barrier
+  W   32: launch 780.2 us (K 0: 0.42 us) -> 0.390 us a barrier
+  W   64: launch 1146.6 us (K 0: 0.52 us) -> 0.573 us a barrier
+  W  128: launch 2285.2 us (K 0: 0.52 us) -> 1.142 us a barrier
+
+P-022 (a): 1000 empty launches (32 x 256), a barrier after each, in a non-in-order list
+  0.362 us a launch + barrier (in-order list: see P-018)
+
+P-022 (b): 200 pairs a list, us a pair (median of 15)
+  chain  4000: stream 2.17, chain 91.19 | in-order S;C 93.32 | ooo C,S,bar 90.99 | ooo S,C,bar 91.17  (saved vs in-order: 2.33 / 2.15; ideal max 91.19)
+  chain 12000: stream 2.17, chain 272.38 | in-order S;C 274.50 | ooo C,S,bar 271.89 | ooo S,C,bar 272.09  (saved vs in-order: 2.62 / 2.42; ideal max 272.38)
+
+T006: 200 launches of the 6 MB stream (192 x 256) in one in-order list (median of 15)
+  none   : 2.169 us a launch (host)
+  events : 2.944 us a launch (host); kernel 1.922 us (device)
+exit 0

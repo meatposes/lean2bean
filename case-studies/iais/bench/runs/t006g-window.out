@@ -1,0 +1,7 @@
+t006g-5-r1 ids hash 125e9c7f0b5cb360 verify 8.995 err=0
+t006g-4-r1 ids hash 125e9c7f0b5cb360 verify 9.245 err=0
+t006g-3-r1 ids hash 125e9c7f0b5cb360 verify 8.999 err=0
+t006g-5-r2 ids hash 125e9c7f0b5cb360 verify 9.057 err=0
+t006g-4-r2 ids hash 125e9c7f0b5cb360 verify 9.254 err=0
+t006g-3-r2 ids hash 125e9c7f0b5cb360 verify 9.043 err=0
+iais-serve back after 70s; chat reply chars=3 (try 1); config same

@@ -1,0 +1,12 @@
+== A1 img=iais:1.9.1-l2b1 env= up after 55s
+c1: total 368 t/s, a request 433, 52 done, tokens a chunk 1.02
+c4: total 555 t/s, a request 150, 82 done, tokens a chunk 1.02
+== B1 img=iais:1.9.1-l2b1 env=B70_SIDE_SPIN_US=20000 up after 55s
+c1: total 376 t/s, a request 452, 56 done, tokens a chunk 1.02
+c4: total 563 t/s, a request 151, 81 done, tokens a chunk 1.02
+== A2 img=iais:1.9.1-l2b1 env= up after 55s
+c1: total 381 t/s, a request 442, 57 done, tokens a chunk 1.02
+c4: total 543 t/s, a request 148, 79 done, tokens a chunk 1.02
+== B2 img=iais:1.9.1-l2b1 env=B70_SIDE_SPIN_US=20000 up after 55s
+c1: total 372 t/s, a request 434, 54 done, tokens a chunk 1.01
+c4: total 552 t/s, a request 150, 78 done, tokens a chunk 1.02

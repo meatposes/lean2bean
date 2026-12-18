@@ -1,0 +1,16 @@
+== P1 img=iais:1.9.1-l2b4 env= up after 55s
+greedy hash b34d2a81ba5749de
+c1: total 399 t/s, a request 491, 59 done, tokens a chunk 1.01
+c4: total 611 t/s, a request 167, 93 done, tokens a chunk 1.02
+== T1 img=iais:1.9.1-t006 env=B70_T006_PAD=6 up after 65s
+greedy hash b34d2a81ba5749de
+c1: total 414 t/s, a request 498, 60 done, tokens a chunk 1.01
+c4: total 611 t/s, a request 167, 93 done, tokens a chunk 1.02
+== P2 img=iais:1.9.1-l2b4 env= up after 65s
+greedy hash b34d2a81ba5749de
+c1: total 411 t/s, a request 493, 60 done, tokens a chunk 1.01
+c4: total 613 t/s, a request 167, 93 done, tokens a chunk 1.02
+== T2 img=iais:1.9.1-t006 env=B70_T006_PAD=6 up after 60s
+greedy hash b34d2a81ba5749de
+c1: total 417 t/s, a request 500, 61 done, tokens a chunk 1.01
+c4: total 615 t/s, a request 168, 93 done, tokens a chunk 1.02

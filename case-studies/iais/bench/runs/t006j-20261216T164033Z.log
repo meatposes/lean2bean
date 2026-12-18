@@ -1,0 +1,13 @@
+q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256.bin@q4_hc_down_i8 copies  48: kernel 13.83 us (p10 12.38 p90 14.14), wall 15.63 us a launch
+q4_hc_down_i8_M8_N272_KS32_R4_D2048L256.bin@q4_hc_down_i8  copies  48: kernel 11.02 us (p10 10.92 p90 11.13), wall 12.61 us a launch
+q4_hc_down_i8_M8_N272_KS32_R2_D2048L256.bin@q4_hc_down_i8  copies  48: kernel 14.77 us (p10 14.14 p90 15.60), wall 16.42 us a launch
+q4_hc_down_i8_M8_N272_KS32_R1_D2048L256.bin@q4_hc_down_i8  copies  48: kernel 21.32 us (p10 19.76 p90 23.09), wall 22.83 us a launch
+q4_hc_down_i8_M8_N272_KS32_A_R4_SC_D2048L256.bin@q4_hc_down_i8 copies  48: kernel 15.50 us (p10 15.39 p90 15.60), wall 16.86 us a launch
+q4_hc_down_i8_M8_N272_KS32_D2048L256.bin@q4_hc_down_i8     copies  48: kernel 6.97 us (p10 6.76 p90 7.07), wall 8.21 us a launch
+q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256.bin@q4_hc_down_i8 copies   1: kernel 7.80 us (p10 7.38 p90 8.22), wall 9.26 us a launch
+q4_hc_down_i8_M8_N272_KS32_R4_D2048L256.bin@q4_hc_down_i8  copies   1: kernel 6.66 us (p10 6.24 p90 6.66), wall 7.76 us a launch
+q4_hc_down_i8_M8_N272_KS32_R2_D2048L256.bin@q4_hc_down_i8  copies   1: kernel 9.26 us (p10 8.74 p90 9.36), wall 10.41 us a launch
+q4_hc_down_i8_M8_N272_KS32_R1_D2048L256.bin@q4_hc_down_i8  copies   1: kernel 13.21 us (p10 12.69 p90 13.94), wall 14.86 us a launch
+q4_hc_down_i8_M8_N272_KS32_A_R4_SC_D2048L256.bin@q4_hc_down_i8 copies   1: kernel 10.30 us (p10 10.09 p90 10.40), wall 11.40 us a launch
+q4_hc_down_i8_M8_N272_KS32_D2048L256.bin@q4_hc_down_i8     copies   1: kernel 4.78 us (p10 4.68 p90 4.78), wall 5.79 us a launch
+noop.bin@noop                                              copies   1: kernel 0.52 us (p10 0.42 p90 0.52), wall 1.48 us a launch

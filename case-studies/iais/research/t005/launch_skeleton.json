@@ -1,0 +1,748 @@
+{
+ "8-row": {
+  "launches": 787,
+  "layers": 40,
+  "prologue": [
+   [
+    "embed_gather",
+    "embed_gather_M8_D2048"
+   ],
+   [
+    "q4_hc_combine_norm",
+    "q4_hc_combine_norm_M8_Y_D2048L256"
+   ],
+   [
+    "q4_hc_down_i8",
+    "q4_hc_down_i8_M8_N256_KS32_A_R4_D2048L256"
+   ],
+   [
+    "q4_hc_up_mix",
+    "q4_hc_up_mix_M8_Q8_B_KR8_A_D2048L256"
+   ],
+   [
+    "gemm_sm_i8w",
+    "gemm_sm_i8w_M8_K2048_N124160"
+   ],
+   [
+    "tp_argmax_stage1",
+    "tp_argmax_M8_N124160_U124160_B0"
+   ],
+   [
+    "tp_argmax_stage2",
+    "tp_argmax_M8_N124160_U124160_B0"
+   ]
+  ],
+  "gdn_layer": {
+   "label": "L10",
+   "launches": [
+    [
+     "q4_hc_combine_norm",
+     "q4_hc_combine_norm_M8_Y_D2048L256",
+     4.74
+    ],
+    [
+     "q4_hc_down_i8",
+     "q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256",
+     7.28
+    ],
+    [
+     "q4_hc_up_mix",
+     "q4_hc_up_mix_M8_I_Q8_B_KR8_A_D2048L256",
+     8.23
+    ],
+    [
+     "gemm_sm",
+     "gemm_sm_M8_K2048_N6144_S1_L0_ko_mg_g256_b2d",
+     16.69
+    ],
+    [
+     "gemv_bf16",
+     "gemv_bf16_M8_K2048_N128_C16_S16",
+     4.82
+    ],
+    [
+     "gdn_step",
+     "gdn_step_defer_M8_GK8V16_G1",
+     12.72
+    ],
+    [
+     "prep_gated_head",
+     "prep_gated_head_M8_GK8V16_SIG",
+     2.6
+    ],
+    [
+     "gemm_sm",
+     "gemm_sm_M8_K2048_N2048_S1_L0_wg_mg_b2d_tp",
+     12.81
+    ],
+    [
+     "tp_sum",
+     "tp_cross_M8_K2048_G16_S1_X_R0_sum_W32",
+     4.1
+    ],
+    [
+     "q4_hc_combine_norm",
+     "q4_hc_combine_norm_M8_S1_D2048L256",
+     4.57
+    ],
+    [
+     "q4_hc_down_i8",
+     "q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256",
+     7.41
+    ],
+    [
+     "q4_hc_up_mix",
+     "q4_hc_up_mix_M8_I_Q8_B_KR8_A_D2048L256",
+     8.16
+    ],
+    [
+     "gemv_bf16",
+     "gemv_bf16_M8_K2048_N272_C16_S16",
+     4.87
+    ],
+    [
+     "q4_route",
+     "q4_route_M8_E256_T8_N272_L256",
+     4.0
+    ],
+    [
+     "q4_moe_plan",
+     "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     3.83
+    ],
+    [
+     "q4_moe_gate_up",
+     "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     36.68
+    ],
+    [
+     "q4_moe_down",
+     "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     16.73
+    ],
+    [
+     "q4_moe_finish_mail",
+     "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     14.82
+    ]
+   ]
+  },
+  "qsa_layer": {
+   "label": "L11",
+   "launches": [
+    [
+     "q4_hc_combine_norm",
+     "q4_hc_combine_norm_M8_Y_D2048L256",
+     4.41
+    ],
+    [
+     "q4_hc_down_i8",
+     "q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256",
+     7.25
+    ],
+    [
+     "q4_hc_up_mix",
+     "q4_hc_up_mix_M8_I_Q8_B_KR8_A_D2048L256",
+     8.22
+    ],
+    [
+     "gemm_sm",
+     "gemm_sm_M8_K2048_N4608_S2_L0_ko_mg_b2d",
+     12.3
+    ],
+    [
+     "gemv_bf16",
+     "gemv_bf16_M8_K2048_N640_C16_S16",
+     7.11
+    ],
+    [
+     "attn_prep_kv8",
+     "attn_prep_M8_Q8KV1_KV8",
+     7.13
+    ],
+    [
+     "q4_qsa_prep",
+     "q4_qsa_M8_T512_W1024_PF_I4H_LD640",
+     5.86
+    ],
+    [
+     "q4_qsa_score",
+     "q4_qsa_M8_T512_W1024_PF_I4H_LD640",
+     2.64
+    ],
+    [
+     "q4_qsa_cand",
+     "q4_qsa_M8_T512_W1024_PF_I4H_LD640",
+     1.95
+    ],
+    [
+     "q4_qsa_select_cand",
+     "q4_qsa_M8_T512_W1024_PF_I4H_LD640",
+     10.46
+    ],
+    [
+     "q4_qsa_attn",
+     "q4_qsa_attn_M8_T32_Q8KV1_KV8_DP",
+     37.99
+    ],
+    [
+     "q4_qsa_reduce",
+     "q4_qsa_attn_M8_T32_Q8KV1_KV8_DP",
+     8.78
+    ],
+    [
+     "gemm_sm",
+     "gemm_sm_M8_K2048_N2048_S1_L0_wg_mg_b2d_tp",
+     13.79
+    ],
+    [
+     "tp_sum",
+     "tp_cross_M8_K2048_G16_S1_X_R0_sum_W32",
+     3.84
+    ],
+    [
+     "q4_hc_combine_norm",
+     "q4_hc_combine_norm_M8_S1_D2048L256",
+     4.75
+    ],
+    [
+     "q4_hc_down_i8",
+     "q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256",
+     7.3
+    ],
+    [
+     "q4_hc_up_mix",
+     "q4_hc_up_mix_M8_I_Q8_B_KR8_A_D2048L256",
+     8.59
+    ],
+    [
+     "gemv_bf16",
+     "gemv_bf16_M8_K2048_N272_C16_S16",
+     4.95
+    ],
+    [
+     "q4_route",
+     "q4_route_M8_E256_T8_N272_L256",
+     4.0
+    ],
+    [
+     "q4_moe_plan",
+     "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     4.01
+    ],
+    [
+     "q4_moe_gate_up",
+     "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     39.39
+    ],
+    [
+     "q4_moe_down",
+     "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     18.25
+    ],
+    [
+     "q4_moe_finish_mail",
+     "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     15.25
+    ]
+   ]
+  },
+  "per_layer_counts": {
+   "18": 24,
+   "23": 11,
+   "19": 5
+  }
+ },
+ "5-row": {
+  "launches": 787,
+  "layers": 40,
+  "prologue": [
+   [
+    "embed_gather",
+    "embed_gather_M5_D2048"
+   ],
+   [
+    "q4_hc_combine_norm",
+    "q4_hc_combine_norm_M5_Y_D2048L256"
+   ],
+   [
+    "q4_hc_down_i8",
+    "q4_hc_down_i8_M5_N256_KS32_A_D2048L256"
+   ],
+   [
+    "q4_hc_up_mix",
+    "q4_hc_up_mix_M5_Q8_B_KR8_A_D2048L256"
+   ],
+   [
+    "gemm_sm_i8w",
+    "gemm_sm_i8w_M5_K2048_N124160"
+   ],
+   [
+    "tp_argmax_stage1",
+    "tp_argmax_M5_N124160_U124160_B0"
+   ],
+   [
+    "tp_argmax_stage2",
+    "tp_argmax_M5_N124160_U124160_B0"
+   ]
+  ],
+  "gdn_layer": {
+   "label": "L10",
+   "launches": [
+    [
+     "q4_hc_combine_norm",
+     "q4_hc_combine_norm_M5_Y_D2048L256",
+     4.6
+    ],
+    [
+     "q4_hc_down_i8",
+     "q4_hc_down_i8_M5_N272_KS32_A_D2048L256",
+     6.64
+    ],
+    [
+     "q4_hc_up_mix",
+     "q4_hc_up_mix_M5_I_Q8_B_KR8_A_D2048L256",
+     7.0
+    ],
+    [
+     "gemm_sm",
+     "gemm_sm_M5_K2048_N6144_S1_L0_ko_mg_g256_b2d",
+     16.81
+    ],
+    [
+     "gemv_bf16",
+     "gemv_bf16_M5_K2048_N128_C16_S16",
+     5.34
+    ],
+    [
+     "gdn_step",
+     "gdn_step_defer_M5_GK8V16_G1",
+     8.98
+    ],
+    [
+     "prep_gated_head",
+     "prep_gated_head_M5_GK8V16_SIG",
+     2.21
+    ],
+    [
+     "gemm_sm",
+     "gemm_sm_M5_K2048_N2048_S1_L0_wg_mg_b2d_tp",
+     9.61
+    ],
+    [
+     "tp_sum",
+     "tp_cross_M5_K2048_G16_S1_X_R0_sum_W32",
+     4.0
+    ],
+    [
+     "q4_hc_combine_norm",
+     "q4_hc_combine_norm_M5_S1_D2048L256",
+     3.5
+    ],
+    [
+     "q4_hc_down_i8",
+     "q4_hc_down_i8_M5_N272_KS32_A_D2048L256",
+     7.06
+    ],
+    [
+     "q4_hc_up_mix",
+     "q4_hc_up_mix_M5_I_Q8_B_KR8_A_D2048L256",
+     6.85
+    ],
+    [
+     "gemv_bf16",
+     "gemv_bf16_M5_K2048_N272_C16_S16",
+     5.16
+    ],
+    [
+     "q4_route",
+     "q4_route_M5_E256_T8_N272_L256",
+     4.0
+    ],
+    [
+     "q4_moe_plan",
+     "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     2.6
+    ],
+    [
+     "q4_moe_gate_up",
+     "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     31.81
+    ],
+    [
+     "q4_moe_down",
+     "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     13.93
+    ],
+    [
+     "q4_moe_finish_mail",
+     "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     10.27
+    ]
+   ]
+  },
+  "qsa_layer": {
+   "label": "L11",
+   "launches": [
+    [
+     "q4_hc_combine_norm",
+     "q4_hc_combine_norm_M5_Y_D2048L256",
+     3.63
+    ],
+    [
+     "q4_hc_down_i8",
+     "q4_hc_down_i8_M5_N272_KS32_A_D2048L256",
+     6.99
+    ],
+    [
+     "q4_hc_up_mix",
+     "q4_hc_up_mix_M5_I_Q8_B_KR8_A_D2048L256",
+     7.07
+    ],
+    [
+     "gemm_sm",
+     "gemm_sm_M5_K2048_N4608_S2_L0_ko_mg_b2d",
+     12.3
+    ],
+    [
+     "gemv_bf16",
+     "gemv_bf16_M5_K2048_N640_C16_S16",
+     6.85
+    ],
+    [
+     "attn_prep_kv8",
+     "attn_prep_M5_Q8KV1_KV8",
+     7.03
+    ],
+    [
+     "q4_qsa_prep",
+     "q4_qsa_M5_T512_W1024_PF_I4H_LD640",
+     6.16
+    ],
+    [
+     "q4_qsa_score",
+     "q4_qsa_M5_T512_W1024_PF_I4H_LD640",
+     2.4
+    ],
+    [
+     "q4_qsa_cand",
+     "q4_qsa_M5_T512_W1024_PF_I4H_LD640",
+     1.64
+    ],
+    [
+     "q4_qsa_select_cand",
+     "q4_qsa_M5_T512_W1024_PF_I4H_LD640",
+     10.4
+    ],
+    [
+     "q4_qsa_attn",
+     "q4_qsa_attn_M5_T32_Q8KV1_KV8_DP",
+     30.25
+    ],
+    [
+     "q4_qsa_reduce",
+     "q4_qsa_attn_M5_T32_Q8KV1_KV8_DP",
+     9.18
+    ],
+    [
+     "gemm_sm",
+     "gemm_sm_M5_K2048_N2048_S1_L0_wg_mg_b2d_tp",
+     12.46
+    ],
+    [
+     "tp_sum",
+     "tp_cross_M5_K2048_G16_S1_X_R0_sum_W32",
+     3.63
+    ],
+    [
+     "q4_hc_combine_norm",
+     "q4_hc_combine_norm_M5_S1_D2048L256",
+     4.69
+    ],
+    [
+     "q4_hc_down_i8",
+     "q4_hc_down_i8_M5_N272_KS32_A_D2048L256",
+     6.9
+    ],
+    [
+     "q4_hc_up_mix",
+     "q4_hc_up_mix_M5_I_Q8_B_KR8_A_D2048L256",
+     7.07
+    ],
+    [
+     "gemv_bf16",
+     "gemv_bf16_M5_K2048_N272_C16_S16",
+     5.22
+    ],
+    [
+     "q4_route",
+     "q4_route_M5_E256_T8_N272_L256",
+     4.04
+    ],
+    [
+     "q4_moe_plan",
+     "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     2.89
+    ],
+    [
+     "q4_moe_gate_up",
+     "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     33.57
+    ],
+    [
+     "q4_moe_down",
+     "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     14.62
+    ],
+    [
+     "q4_moe_finish_mail",
+     "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL",
+     9.73
+    ]
+   ]
+  },
+  "per_layer_counts": {
+   "18": 24,
+   "23": 11,
+   "19": 5
+  }
+ },
+ "unique_binaries": [
+  {
+   "kernel": "embed_gather",
+   "binary": "embed_gather_M8_D2048"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M8_E_D2048L256"
+  },
+  {
+   "kernel": "q4_hc_down_i8",
+   "binary": "q4_hc_down_i8_M8_N272_KS32_A_R4_D2048L256"
+  },
+  {
+   "kernel": "q4_hc_up_mix",
+   "binary": "q4_hc_up_mix_M8_I_Q8_B_KR8_A_D2048L256"
+  },
+  {
+   "kernel": "gemm_sm",
+   "binary": "gemm_sm_M8_K2048_N6144_S1_L0_ko_mg_g256_b2d"
+  },
+  {
+   "kernel": "gemv_bf16",
+   "binary": "gemv_bf16_M8_K2048_N128_C16_S16"
+  },
+  {
+   "kernel": "gdn_step",
+   "binary": "gdn_step_defer_M8_GK8V16_G1"
+  },
+  {
+   "kernel": "prep_gated_head",
+   "binary": "prep_gated_head_M8_GK8V16_SIG"
+  },
+  {
+   "kernel": "gemm_sm",
+   "binary": "gemm_sm_M8_K2048_N2048_S1_L0_wg_mg_b2d_tp"
+  },
+  {
+   "kernel": "tp_sum",
+   "binary": "tp_cross_M8_K2048_G16_S1_X_R0_sum_W32"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M8_S1_D2048L256"
+  },
+  {
+   "kernel": "gemv_bf16",
+   "binary": "gemv_bf16_M8_K2048_N272_C16_S16"
+  },
+  {
+   "kernel": "q4_route",
+   "binary": "q4_route_M8_E256_T8_N272_L256"
+  },
+  {
+   "kernel": "q4_moe_plan",
+   "binary": "q4_moe_M8_E256_T8_D2048_I256_SH4_TBL_U_PL"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M8_Y_NN_D2048L256"
+  },
+  {
+   "kernel": "q4_ple_gather",
+   "binary": "q4_ple_gather_M8_BF16_PF_D2048P16x128"
+  },
+  {
+   "kernel": "gemv_bf16",
+   "binary": "gemv_bf16_M8_K2048_N10240"
+  },
+  {
+   "kernel": "q4_pf_ple_gate",
+   "binary": "q4_pf_ple_C8_D2048P16x128"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M8_X_D2048L256"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M8_Y_D2048L256"
+  },
+  {
+   "kernel": "gemm_sm",
+   "binary": "gemm_sm_M8_K2048_N4608_S2_L0_ko_mg_b2d"
+  },
+  {
+   "kernel": "gemv_bf16",
+   "binary": "gemv_bf16_M8_K2048_N640_C16_S16"
+  },
+  {
+   "kernel": "attn_prep_kv8",
+   "binary": "attn_prep_M8_Q8KV1_KV8"
+  },
+  {
+   "kernel": "q4_qsa_prep",
+   "binary": "q4_qsa_M8_T512_W1024_PF_I4H_LD640"
+  },
+  {
+   "kernel": "q4_qsa_attn",
+   "binary": "q4_qsa_attn_M8_T32_Q8KV1_KV8_DP"
+  },
+  {
+   "kernel": "tap_mean",
+   "binary": "tap_mean_H2048_HC1"
+  },
+  {
+   "kernel": "q4_hc_down_i8",
+   "binary": "q4_hc_down_i8_M8_N256_KS32_A_R4_D2048L256"
+  },
+  {
+   "kernel": "q4_hc_up_mix",
+   "binary": "q4_hc_up_mix_M8_Q8_B_KR8_A_D2048L256"
+  },
+  {
+   "kernel": "gemm_sm_i8w",
+   "binary": "gemm_sm_i8w_M8_K2048_N124160"
+  },
+  {
+   "kernel": "tp_argmax_stage1",
+   "binary": "tp_argmax_M8_N124160_U124160_B0"
+  },
+  {
+   "kernel": "embed_gather",
+   "binary": "embed_gather_M5_D2048"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M5_E_D2048L256"
+  },
+  {
+   "kernel": "q4_hc_down_i8",
+   "binary": "q4_hc_down_i8_M5_N272_KS32_A_D2048L256"
+  },
+  {
+   "kernel": "q4_hc_up_mix",
+   "binary": "q4_hc_up_mix_M5_I_Q8_B_KR8_A_D2048L256"
+  },
+  {
+   "kernel": "gemm_sm",
+   "binary": "gemm_sm_M5_K2048_N6144_S1_L0_ko_mg_g256_b2d"
+  },
+  {
+   "kernel": "gemv_bf16",
+   "binary": "gemv_bf16_M5_K2048_N128_C16_S16"
+  },
+  {
+   "kernel": "gdn_step",
+   "binary": "gdn_step_defer_M5_GK8V16_G1"
+  },
+  {
+   "kernel": "prep_gated_head",
+   "binary": "prep_gated_head_M5_GK8V16_SIG"
+  },
+  {
+   "kernel": "gemm_sm",
+   "binary": "gemm_sm_M5_K2048_N2048_S1_L0_wg_mg_b2d_tp"
+  },
+  {
+   "kernel": "tp_sum",
+   "binary": "tp_cross_M5_K2048_G16_S1_X_R0_sum_W32"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M5_S1_D2048L256"
+  },
+  {
+   "kernel": "gemv_bf16",
+   "binary": "gemv_bf16_M5_K2048_N272_C16_S16"
+  },
+  {
+   "kernel": "q4_route",
+   "binary": "q4_route_M5_E256_T8_N272_L256"
+  },
+  {
+   "kernel": "q4_moe_plan",
+   "binary": "q4_moe_M5_E256_T8_D2048_I256_SH4_TBL_U_PL"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M5_Y_NN_D2048L256"
+  },
+  {
+   "kernel": "q4_ple_gather",
+   "binary": "q4_ple_gather_M5_BF16_PF_D2048P16x128"
+  },
+  {
+   "kernel": "gemv_bf16",
+   "binary": "gemv_bf16_M5_K2048_N10240"
+  },
+  {
+   "kernel": "q4_pf_ple_gate",
+   "binary": "q4_pf_ple_C5_D2048P16x128"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M5_X_D2048L256"
+  },
+  {
+   "kernel": "q4_hc_combine_norm",
+   "binary": "q4_hc_combine_norm_M5_Y_D2048L256"
+  },
+  {
+   "kernel": "gemm_sm",
+   "binary": "gemm_sm_M5_K2048_N4608_S2_L0_ko_mg_b2d"
+  },
+  {
+   "kernel": "gemv_bf16",
+   "binary": "gemv_bf16_M5_K2048_N640_C16_S16"
+  },
+  {
+   "kernel": "attn_prep_kv8",
+   "binary": "attn_prep_M5_Q8KV1_KV8"
+  },
+  {
+   "kernel": "q4_qsa_prep",
+   "binary": "q4_qsa_M5_T512_W1024_PF_I4H_LD640"
+  },
+  {
+   "kernel": "q4_qsa_attn",
+   "binary": "q4_qsa_attn_M5_T32_Q8KV1_KV8_DP"
+  },
+  {
+   "kernel": "q4_hc_down_i8",
+   "binary": "q4_hc_down_i8_M5_N256_KS32_A_D2048L256"
+  },
+  {
+   "kernel": "q4_hc_up_mix",
+   "binary": "q4_hc_up_mix_M5_Q8_B_KR8_A_D2048L256"
+  },
+  {
+   "kernel": "gemm_sm_i8w",
+   "binary": "gemm_sm_i8w_M5_K2048_N124160"
+  },
+  {
+   "kernel": "tp_argmax_stage1",
+   "binary": "tp_argmax_M5_N124160_U124160_B0"
+  }
+ ]
+}

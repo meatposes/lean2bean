@@ -1,0 +1,20 @@
+== P1 img=iais:1.9.1-sched2 env= up after 55s
+greedy hash b34d2a81ba5749de
+c1: total 401 t/s, a request 484, 59 done, tokens a chunk 1.01
+c4: total 605 t/s, a request 166, 91 done, tokens a chunk 1.02
+== X1 img=iais:1.9.1-l2b3 env= up after 55s
+greedy hash b34d2a81ba5749de
+c1: total 409 t/s, a request 493, 60 done, tokens a chunk 1.01
+c4: total 610 t/s, a request 166, 93 done, tokens a chunk 1.02
+== Y1 img=iais:1.9.1-l2b4 env= up after 60s
+greedy hash b34d2a81ba5749de
+c1: total 412 t/s, a request 494, 60 done, tokens a chunk 1.01
+c4: total 614 t/s, a request 168, 92 done, tokens a chunk 1.02
+== X2 img=iais:1.9.1-l2b3 env= up after 55s
+greedy hash b34d2a81ba5749de
+c1: total 410 t/s, a request 493, 60 done, tokens a chunk 1.01
+c4: total 613 t/s, a request 168, 93 done, tokens a chunk 1.02
+== Y2 img=iais:1.9.1-l2b4 env= up after 55s
+greedy hash b34d2a81ba5749de
+c1: total 412 t/s, a request 495, 60 done, tokens a chunk 1.01
+c4: total 613 t/s, a request 168, 93 done, tokens a chunk 1.02

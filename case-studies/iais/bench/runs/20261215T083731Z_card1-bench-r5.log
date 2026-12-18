@@ -1,0 +1,33 @@
+# mask=1 img=iais:1.9.1-sched2 trace= args=--parallel 1 --bench --depth 4096 --tg 256
+# start 2026-12-15T08:37:31Z
+card 0: Intel Arc Pro B70 (0xE223), 32 Xe-cores, 256 EUs, 2800 MHz, 32.5 GB, GuC interface 1.46.0
+layers: all 40 (the routed experts that do not fit the card in pinned host memory); max_len 16384
+experts: id order (no routing profile in or beside the snapshot)
+host: pinned 1.471 GB (the n-gram table 0.454: its scales and the row cache, the rows on the drive + experts 0.000 + the embedding 1.017 + the prefix cache 0.000) of MemAvailable 143.466 GB, 16 GiB kept
+plan at max_len 16384 (one card, layers [0, 40)):
+  device 0: model 18.880 GB, kv 0.339 GB, decode state 0.081 GB, prefill scratch 0.000 GB, int8 0.000 GB, total 19.300 GB of 32.530 GB; + reserve 1.500 GB = 20.800 GB (weights 18.876 GB, RoPE 0.004 GB, KV + indexer keys 0.339 GB, GDN / PLE state 0.079 GB, decode scratch 0.002 GB)
+VRAM, card 0 of 1                                        32.5 GB
+#####################################=#......................|||
+weights 18.9 GB, KV cache 0.3, decode state 0.1, free 11.7, reserve 1.5
+host memory: n-gram table 0.5 GB, embedding 1.0 GB (pinned)
+n-gram table: on the drive (/q/qwen4-35b-a3b/ple-int8/, nvme0n1p1): its q rows read on demand by 128 threads, a row cache of 1048576 rows (134 MB); probe 1024 rows in 15.3 ms = 67008 rows/s; the scales pinned
+load_qwen4exp: /q/qwen4-35b-a3b/
+  model       qwen4-35b-a3b (Qwen4MoeForConditionalGeneration): 40 of 40 layers (10 QSA), dense int4, shared int4, hyper-connections int8, routed experts int4 g64, 0 subnormal f16 scales; 96220 tensors, every name accounted for, 0 unconsumed
+  skipped     by design: 333 visual tensors, 0 bf16 PLE shards (the int8 file replaces them), 2333 mtp.* (the head not loaded)
+  device 0    layers [0, 40): weights   18876193792 B  18.876 GB (the embedding in host RAM) + int8 head, RoPE 4194304 B (max_len 16384)
+  host n-gram 16 + 16 host-USM ranges via device 0:     320006172 B   0.320 GB (bf16 scales), pinned in 0.6 s (ranges allocated 0.1 s, rows read 0.2 s = 1.70 GB/s, page tags 0.0 s, 39088 rows compared 0.4 s); 160 page words recorded; MemAvailable 143.3 GB before, 141.2 GB after
+  experts     10240 of 10240 routed experts in VRAM (f 1.000; id order (no routing profile in or beside the snapshot)), 0 B 0.000 GB in pinned host memory (one range a layer); the kernels read them through each layer's table of block addresses (read back equal; 51200 block words sampled for the device's check)
+  read/token     2298207232 B   2.298 GB   (top-8 + shared experts, HC, mixers, routers, head; derived)
+  disk        the layers' 18.920 GB read at 2.09 GB/s (4 O_DIRECT readers, one layer ahead); the repack waited 0.2 s for it
+  load        22.8 s: the headers and the quantisation checks 2.2 s, the layers repacked in 18.4 s, uploaded (and mirrored to host memory) in 4.2 s
+  stages      the files opened 0.4 s; of the uploads, host experts copied 0.0 s; beside the layers the n-gram table 0.6 s (ranges allocated 0.1 s, rows read 0.2 s = 1.70 GB/s, page tags 0.0 s, rows compared 0.4 s), waited for after them 0.0 s
+engine: Qwen4-35B-A3B, 661 launches a token (flash attention), max_len 16384; the n-gram table's 160 host pages read back by the device; 51200 expert block words read back through the tables (4.1 ms)
+memory: model 18.880 GB, kv 0.339 GB, decode state 0.081 GB, prefill scratch 0.000 GB, int8 0.000 GB, total 19.300 GB of 32.530 GB
+ingest: 4096 ids in 26477.2 ms (6.46 ms/token, one decode replay per id), pos 4096
+first steps (ms): 6.54 6.55 6.54 6.55 6.55 6.56 6.53 6.54 6.54 6.53 6.54 6.55 6.53 6.56 6.54 6.56
+generate: 256 ids, 152.72 t/s, 6.55 ms/token (100.0% of it inside the fence)
+n-gram table reads: 69632 rows, 99.0 % from the row cache, 696 reads (2.9 MB), read p50 / p99 / p99.9 113 / 13456 / 13598 us, waited 0.029 s; n-gram ids: the host's equal the card's at 0 of 0 steps
+  MBU: 152.72 t/s x 2.298 GB = 351 GB/s (W = this load's derived read/token: both HCs, the mixers, the top-10 + shared experts, the routers, the head; the 16 PLE rows from host memory apart); 661 launches/token
+misses: 0.00 routed experts a token read from host memory (16 sampled steps after the timed ones)
+| b70-decode unknown qwen4exp L40 int8-head flash | 4096 | 256 | 152.72 | 6.55 |
+# end 2026-12-15T08:38:24Z

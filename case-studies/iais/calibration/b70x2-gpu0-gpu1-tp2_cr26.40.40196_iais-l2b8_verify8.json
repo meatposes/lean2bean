@@ -1,0 +1,71 @@
+{
+  "key": {
+    "machine_id": {
+      "gpus": {
+        "GPU0": "0000:1d:00.0",
+        "GPU1": "0000:21:00.0"
+      },
+      "sku": "Arc Pro B70",
+      "tp": 2,
+      "topology": "PEX9781 Gen3 x16 shared uplink, root 17:00.0; P2P=yes; ACS redirect disabled on 19:08.0/19:0c.0"
+    },
+    "driver_version": {
+      "kernel": "7.0.0-48-generic",
+      "compute_runtime_container": "26.40.40196",
+      "compute_runtime_host": "26.27.39122.11",
+      "ze_loader": "1.34.0"
+    },
+    "toolchain_version": {
+      "engine_image": "iais:builder-l2b8 (l2b-opt @ a644dbf9 = sched2 + side-thread poll + probe switches)",
+      "oneapi_host": "2026.1"
+    },
+    "workload_class": "verify8 (8-row DFlash verify list, int8 KV, depth 4096: bandwidth + latency + interconnect)"
+  },
+  "measured_at": "2026-12-15T14:30:00Z",
+  "ttl_days": 30,
+  "params": {
+    "launch_vram_read_bw_GBps": {
+      "measured": 591,
+      "datasheet": 608,
+      "ratio": 0.972,
+      "bench": "carried from the decode-mixed vector (lm_head gemv_i8w); the 8-row list's gemm_sm_i8w reads 254.8 MB in 0.447 ms = 570"
+    },
+    "device_launch_floor_us": {
+      "measured": 0.805,
+      "bench": "carried from the decode-mixed vector"
+    },
+    "gap_per_launch_us": {
+      "measured": 1.01,
+      "spread": "0.784-0.803 ms over 782-787 launches, 4 logs",
+      "bench": "qwen4_dflash_rounds --launches, 8-row list"
+    },
+    "p2p_exchange_bw_GBps": {
+      "measured": 11.2,
+      "spread": "9.4 at 64 KB, 10.5 at 128 KB, 11.25 slope 256 KB-1 MB",
+      "bench": "bench/p2p_exchange.cpp, both cards send at once, G 32 work-groups + padded flags; 4 B and 16 B a lane equal (bytes-bound, not transactions)"
+    },
+    "p2p_exchange_send_fixed_us": {
+      "measured": 2.6,
+      "bench": "same, S = 0: the send launch with its flags"
+    },
+    "p2p_oneway_latency_us": {
+      "measured": 3.085,
+      "bench": "carried: bench/p2p_pingpong.cpp"
+    },
+    "moe_union_8row_experts_per_layer": {
+      "measured": 31.87,
+      "spread": "15-57 over 1280 layer samples",
+      "bench": "qwen4_dflash_rounds B70_PROBE_UNION=1, 32 rounds at K 7, q4exp_4k"
+    },
+    "verify8_round_ms": {
+      "measured": 10.091,
+      "bench": "draft 0.916 + verify 9.174 + commit 0.001 (medians), 2.34 ids a round"
+    },
+    "p2p_payload_in_list_GBps": {
+      "measured": 13.4,
+      "spread": "64 KB in 4.9 us (P-010), 128 KB in 9.8 us (P-011)",
+      "bench": "the 8-row list with and without the payload stores (diagnostic l2b9diag), 5 runs an arm; 64 writing work-groups"
+    }
+  },
+  "notes": "Host runtime used for the p2p bench (the engine runs 26.40 in its container). Not calibrated: XMX peaks (the list's work is not compute-bound by the floors), H2D/D2H (no host traffic in the list). p2p_exchange_bw_GBps (11.2) came from a 32-work-group bench and under-reads the list's 64-writer payloads; use p2p_payload_in_list_GBps for crossings in the list (P-010 error trigger)."
+}

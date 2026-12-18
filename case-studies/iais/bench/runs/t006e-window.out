@@ -1,0 +1,7 @@
+t006e-off-r1 ids hash 125e9c7f0b5cb360 verify 9.096
+t006e-1-r1  
+t006e-2-r1  
+t006e-off-r2 ids hash 125e9c7f0b5cb360 verify 9.104
+t006e-1-r2  
+t006e-2-r2  
+iais-serve back after 60s; chat reply chars=3 (try 1); config same

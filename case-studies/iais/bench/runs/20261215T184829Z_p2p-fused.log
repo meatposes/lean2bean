@@ -1,0 +1,2 @@
+terminate called after throwing an instance of 'sycl::_V1::exception'
+  what():  Required aspect ext_oneapi_clock_device is not supported on the device

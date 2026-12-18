@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "<repo>/case-studies/iais/bench/t003_families.py", line 78, in <module>
+    print(f"logs {len(logs)}; span {statistics.median(spans):.3f} ms, gaps {statistics.median(gaps):.3f} ms (medians over cards and logs)")
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/statistics.py", line 343, in median
+    raise StatisticsError("no median for empty data")
+statistics.StatisticsError: no median for empty data
+t006f-3-r1 ids hash 125e9c7f0b5cb360 verify 9.000  err=0
+t006f-off-r1 ids hash 125e9c7f0b5cb360 verify 9.100 moe_finish_mail 0.613  hc_combine_norm 0.359  tp_sum_crossing 0.173   err=0
+Traceback (most recent call last):
+  File "<repo>/case-studies/iais/bench/t003_families.py", line 78, in <module>
+    print(f"logs {len(logs)}; span {statistics.median(spans):.3f} ms, gaps {statistics.median(gaps):.3f} ms (medians over cards and logs)")
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/statistics.py", line 343, in median
+    raise StatisticsError("no median for empty data")
+statistics.StatisticsError: no median for empty data
+t006f-3-r2 ids hash 125e9c7f0b5cb360 verify 9.019  err=0
+t006f-off-r2 ids hash 125e9c7f0b5cb360 verify 9.076 moe_finish_mail 0.615  hc_combine_norm 0.358  tp_sum_crossing 0.177   err=0
+Traceback (most recent call last):
+  File "<repo>/case-studies/iais/bench/t003_families.py", line 78, in <module>
+    print(f"logs {len(logs)}; span {statistics.median(spans):.3f} ms, gaps {statistics.median(gaps):.3f} ms (medians over cards and logs)")
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/statistics.py", line 343, in median
+    raise StatisticsError("no median for empty data")
+statistics.StatisticsError: no median for empty data
+t006f-3-r3 ids hash 125e9c7f0b5cb360 verify 9.009  err=0
+t006f-off-r3 ids hash 125e9c7f0b5cb360 verify 9.032 moe_finish_mail 0.616  hc_combine_norm 0.359  tp_sum_crossing 0.184   err=0
+iais-serve back after 70s; chat reply chars=3 (try 1); config same

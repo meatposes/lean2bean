@@ -1,0 +1,104 @@
+# mask=0 img=iais:1.9.1-sched2 trace=-d args=--parallel 1 --bench --depth 4096 --tg 256
+# start 2026-12-15T08:28:11Z
+card 0: Intel Arc Pro B70 (0xE223), 32 Xe-cores, 256 EUs, 2800 MHz, 32.5 GB, GuC interface 1.46.0
+layers: all 40 (the routed experts that do not fit the card in pinned host memory); max_len 16384
+experts: id order (no routing profile in or beside the snapshot)
+host: pinned 1.471 GB (the n-gram table 0.454: its scales and the row cache, the rows on the drive + experts 0.000 + the embedding 1.017 + the prefix cache 0.000) of MemAvailable 143.736 GB, 16 GiB kept
+plan at max_len 16384 (one card, layers [0, 40)):
+  device 0: model 18.880 GB, kv 0.339 GB, decode state 0.081 GB, prefill scratch 0.000 GB, int8 0.000 GB, total 19.300 GB of 32.530 GB; + reserve 1.500 GB = 20.800 GB (weights 18.876 GB, RoPE 0.004 GB, KV + indexer keys 0.339 GB, GDN / PLE state 0.079 GB, decode scratch 0.002 GB)
+VRAM, card 0 of 1                                        32.5 GB
+#####################################=#......................|||
+weights 18.9 GB, KV cache 0.3, decode state 0.1, free 11.7, reserve 1.5
+host memory: n-gram table 0.5 GB, embedding 1.0 GB (pinned)
+n-gram table: on the drive (/q/qwen4-35b-a3b/ple-int8/, nvme0n1p1): its q rows read on demand by 128 threads, a row cache of 1048576 rows (134 MB); probe 1024 rows in 15.4 ms = 66668 rows/s; the scales pinned
+load_qwen4exp: /q/qwen4-35b-a3b/
+  model       qwen4-35b-a3b (Qwen4MoeForConditionalGeneration): 40 of 40 layers (10 QSA), dense int4, shared int4, hyper-connections int8, routed experts int4 g64, 0 subnormal f16 scales; 96220 tensors, every name accounted for, 0 unconsumed
+  skipped     by design: 333 visual tensors, 0 bf16 PLE shards (the int8 file replaces them), 2333 mtp.* (the head not loaded)
+  device 0    layers [0, 40): weights   18876193792 B  18.876 GB (the embedding in host RAM) + int8 head, RoPE 4194304 B (max_len 16384)
+  host n-gram 16 + 16 host-USM ranges via device 0:     320006172 B   0.320 GB (bf16 scales), pinned in 0.7 s (ranges allocated 0.1 s, rows read 0.2 s = 1.70 GB/s, page tags 0.0 s, 39088 rows compared 0.4 s); 160 page words recorded; MemAvailable 143.6 GB before, 141.6 GB after
+  experts     10240 of 10240 routed experts in VRAM (f 1.000; id order (no routing profile in or beside the snapshot)), 0 B 0.000 GB in pinned host memory (one range a layer); the kernels read them through each layer's table of block addresses (read back equal; 51200 block words sampled for the device's check)
+  read/token     2298207232 B   2.298 GB   (top-8 + shared experts, HC, mixers, routers, head; derived)
+  disk        the layers' 18.920 GB read at 2.03 GB/s (4 O_DIRECT readers, one layer ahead); the repack waited 0.2 s for it
+  load        21.9 s: the headers and the quantisation checks 2.2 s, the layers repacked in 17.2 s, uploaded (and mirrored to host memory) in 4.1 s
+  stages      the files opened 0.4 s; of the uploads, host experts copied 0.0 s; beside the layers the n-gram table 0.7 s (ranges allocated 0.1 s, rows read 0.2 s = 1.70 GB/s, page tags 0.0 s, rows compared 0.4 s), waited for after them 0.0 s
+engine: Qwen4-35B-A3B, 661 launches a token (flash attention), max_len 16384; the n-gram table's 160 host pages read back by the device; 51200 expert block words read back through the tables (14.0 ms)
+memory: model 18.880 GB, kv 0.339 GB, decode state 0.081 GB, prefill scratch 0.000 GB, int8 0.000 GB, total 19.300 GB of 32.530 GB
+ingest: 4096 ids in 41587.6 ms (10.15 ms/token, one decode replay per id), pos 4096
+first steps (ms): 10.25 10.24 10.21 10.23 10.20 10.22 10.24 10.18 10.20 10.23 10.23 10.25 10.24 10.22 10.23 10.25
+generate: 256 ids, 97.62 t/s, 10.24 ms/token (100.0% of it inside the fence)
+n-gram table reads: 69632 rows, 99.0 % from the row cache, 696 reads (2.9 MB), read p50 / p99 / p99.9 117 / 13499 / 13600 us, waited 0.013 s; n-gram ids: the host's equal the card's at 0 of 0 steps
+  MBU: 97.62 t/s x 2.298 GB = 224 GB/s (W = this load's derived read/token: both HCs, the mixers, the top-10 + shared experts, the routers, the head; the 16 PLE rows from host memory apart); 661 launches/token
+misses: 0.00 routed experts a token read from host memory (16 sampled steps after the timed ones)
+| b70-decode unknown qwen4exp L40 int8-head flash | 4096 | 256 | 97.62 | 10.24 |
+
+=== Device Timing Summary ===
+
+                Total Execution Time (ns):          67450720193
+    Total Device Time for L0 backend (ns):          27821115206
+
+== L0 Backend ==
+
+                              Kernel,        Calls,            Time (ns),     Time (%),         Average (ns),             Min (ns),             Max (ns)
+                           "gemm_sm",       349440,           6418493104,    23.070581,                18367,                 8645,                39791
+                    "q4_moe_gate_up",       174720,           4279930477,    15.383748,                24495,                20312,                37083
+                       "gemm_sm_i8w",         4368,           3765208083,    13.533634,               861998,               856458,               874895
+                       "q4_moe_down",       174720,           2211890491,     7.950402,                12659,                10416,                22812
+                      "q4_hc_up_mix",       353808,           2155807141,     7.748816,                 6093,                 5625,                16770
+                     "q4_hc_down_i8",       353808,           2037765786,     7.324529,                 5759,                 5104,                17083
+                         "gemv_bf16",       353808,           1538127727,     5.528635,                 4347,                 2291,                93958
+                "q4_hc_combine_norm",       358176,           1349589938,     4.850955,                 3767,                 1458,                14375
+                          "gdn_step",       131040,           1210804917,     4.352108,                 9239,                 4583,                18750
+                          "q4_route",       174720,            676714669,     2.432378,                 3873,                 3333,                13437
+                       "q4_qsa_attn",        43680,            643071025,     2.311450,                14722,                 6666,                20937
+                     "q4_qsa_reduce",        43680,            268953772,     0.966725,                 6157,                 1875,                13958
+                   "prep_gated_head",       131040,            261439083,     0.939715,                 1995,                 1562,                 2708
+                "q4_qsa_select_cand",        43680,            229011068,     0.823156,                 5242,                 1145,                11041
+                       "q4_qsa_prep",        43680,            224662216,     0.807524,                 5143,                 3958,                 6145
+                         "attn_prep",        43680,            108040799,     0.388341,                 2473,                 2187,                 3333
+                      "q4_qsa_score",        43680,             99817231,     0.358782,                 2285,                  833,                12083
+                      "q4_ple_block",         4368,             96461509,     0.346721,                22083,                15937,                22916
+"zeCommandListAppendMemoryCopy(M2D)",           12,             95196244,     0.342173,              7933020,                 3020,             49765000
+                      "embed_gather",         4368,             50344888,     0.180959,                11525,                11041,                12708
+                       "q4_qsa_cand",        43680,             35165315,     0.126398,                  805,                  729,                 1250
+                     "q4_ple_gather",         4368,             19042770,     0.068447,                 4359,                 3958,                17187
+                     "argmax_stage1",         4368,             16786950,     0.060339,                 3843,                 3645,                 4270
+"zeCommandListAppendMemoryCopy(H2D)",         4368,             12194633,     0.043832,                 2791,                 2604,                13958
+                     "argmax_stage2",         4368,             10020194,     0.036017,                 2294,                 2187,                 2500
+"zeCommandListAppendMemoryCopy(D2H)",         4368,              5253001,     0.018881,                 1202,                 1041,                 2187
+"zeCommandListAppendMemoryCopy(D2M)",          659,               849680,     0.003054,                 1289,                  625,                29062
+  "zeCommandListAppendMemoryFill(D)",            8,               388955,     0.001398,                48619,                  729,               303333
+                   "q4_expert_check",            1,                73020,     0.000262,                73020,                73020,                73020
+                      "q4_ple_check",            1,                10520,     0.000038,                10520,                10520,                10520
+
+
+=== Kernel Properties ===
+
+                              Kernel, Compiled, SIMD, Number of Arguments, SLM Per Work Group, Private Memory Per Thread, Spill Memory Per Thread, Register File Size Per Thread
+                           "gemm_sm",      AOT,   16,                   4,                  0,                         0,                       0,                           128
+                    "q4_moe_gate_up",      AOT,   16,                   5,               1600,                         0,                       0,                           128
+                       "gemm_sm_i8w",      AOT,   16,                   4,                  0,                         0,                       0,                           128
+                       "q4_moe_down",      AOT,   16,                   5,                576,                         0,                       0,                           128
+                      "q4_hc_up_mix",      AOT,   16,                   6,               5376,                         0,                       0,                           128
+                     "q4_hc_down_i8",      AOT,   16,                   3,               2048,                         0,                       0,                           128
+                         "gemv_bf16",      AOT,   16,                   3,               1024,                         0,                       0,                           128
+                "q4_hc_combine_norm",      AOT,   16,                   6,               1056,                         0,                       0,                           128
+                          "gdn_step",      AOT,   16,                   7,               9984,                         0,                       0,                           128
+                          "q4_route",      AOT,   16,                   2,               3232,                         0,                       0,                           128
+                       "q4_qsa_attn",      AOT,   16,                   6,              13792,                         0,                       0,                           256
+                     "q4_qsa_reduce",      AOT,   32,                   5,                256,                         0,                       0,                           256
+                   "prep_gated_head",      AOT,   32,                   4,                512,                         0,                       0,                           128
+                "q4_qsa_select_cand",      AOT,   16,                   6,               5408,                         0,                       0,                           128
+                       "q4_qsa_prep",      AOT,   32,                   7,               1024,                         0,                       0,                           128
+                         "attn_prep",      AOT,   32,                   8,               2048,                         0,                       0,                           128
+                      "q4_qsa_score",      AOT,   16,                   5,                576,                         0,                       0,                           128
+                      "q4_ple_block",      AOT,   32,                   5,               1024,                         0,                       0,                           128
+                      "embed_gather",      AOT,   32,                   3,                  0,                         0,                       0,                           128
+                       "q4_qsa_cand",      AOT,   16,                   4,               1312,                         0,                       0,                           128
+                     "q4_ple_gather",      AOT,   32,                   7,                  0,                         0,                       0,                           128
+                     "argmax_stage1",      AOT,   32,                   2,               2048,                         0,                       0,                           128
+                     "argmax_stage2",      AOT,   32,                   2,               2048,                         0,                       0,                           128
+                   "q4_expert_check",      AOT,   32,                   5,                  0,                         0,                       0,                           128
+                      "q4_ple_check",      AOT,   32,                   4,                  0,                         0,                       0,                           128
+
+
+# end 2026-12-15T08:29:20Z

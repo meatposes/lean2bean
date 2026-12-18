@@ -1,0 +1,6 @@
+  q4m M 8: the sums bitwise /ref's on both cards
+  q4m M 8: no wait failed
+  time q4m M 8: ref 14.82 us, this build 16.32 us a send-folded out_proj + tp_sum (x1.101)
+  q4m M 16: the sums bitwise /ref's on both cards
+  q4m M 16: no wait failed
+  time q4m M 16: ref 25.11 us, this build 25.85 us a send-folded out_proj + tp_sum (x1.030)

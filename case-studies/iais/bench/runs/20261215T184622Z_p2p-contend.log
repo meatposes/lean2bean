@@ -1,0 +1,6 @@
+stream alone: 598.0 GB/s (4 GiB in 7182 us)
+exchange (send + wait, card 0 device us, median over iterations then reps): idle | under the stream
+S   65536 B  idle      :    12.81 us (5.11 GB/s a direction)
+S   65536 B  under load:    -1.00 us (0.00 GB/s a direction)
+S  131072 B  idle      :    20.73 us (6.32 GB/s a direction)
+S  131072 B  under load:    -1.00 us (0.00 GB/s a direction)

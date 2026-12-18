@@ -1,0 +1,5 @@
+dev0: Intel(R) Arc(TM) Pro B70 Graphics uuid 868023e2000000001d00000000000000
+dev1: Intel(R) Arc(TM) Pro B70 Graphics uuid 868023e2000000002100000000000000
+peer access A->B 1, B->A 1
+p2p one-way latency us: median 3.185 min 3.183 max 7.854 (iters 20000, reps 7)
+empty kernel back-to-back (host submit, in-order) us: median 2.548 min 2.502

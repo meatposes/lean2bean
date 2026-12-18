@@ -1,0 +1,15 @@
+dev0: Intel(R) Arc(TM) Pro B70 Graphics uuid 868023e2000000001d00000000000000
+dev1: Intel(R) Arc(TM) Pro B70 Graphics uuid 868023e2000000002100000000000000
+a crossing (both cards send S, then wait for the peer's flags); card 0's device times, us (medians over iterations, then the median rep): send launch, wait launch, send+wait; wall a crossing (host-bound)
+W  4 B/lane  S        0 B  send    2.604  wait    0.729  sum    3.333  wall   26.187 (spread send 0.208)
+W  4 B/lane  S     8192 B  send    3.125  wait    0.729  sum    3.854  wall   22.770 (spread send 0.000)
+W  4 B/lane  S    65536 B  send    9.583  wait    4.375  sum   13.958  wall   22.075 (spread send 0.000)
+W  4 B/lane  S   131072 B  send   15.104  wait    5.104  sum   20.208  wall   22.083 (spread send 0.000)
+W  4 B/lane  S   262144 B  send   25.938  wait    1.146  sum   27.084  wall   27.833 (spread send 0.103)
+W  4 B/lane  S  1048576 B  send   95.834  wait    1.146  sum   96.980  wall   97.780 (spread send 0.001)
+W 16 B/lane  S        0 B  send    2.500  wait    0.729  sum    3.229  wall   22.686 (spread send 0.000)
+W 16 B/lane  S     8192 B  send    3.125  wait    0.729  sum    3.854  wall   22.495 (spread send 0.000)
+W 16 B/lane  S    65536 B  send    9.271  wait    4.167  sum   13.438  wall   22.494 (spread send 0.104)
+W 16 B/lane  S   131072 B  send   15.104  wait    5.625  sum   20.729  wall   22.155 (spread send 0.000)
+W 16 B/lane  S   262144 B  send   25.938  wait    1.146  sum   27.084  wall   27.776 (spread send 0.000)
+W 16 B/lane  S  1048576 B  send   95.937  wait    1.146  sum   97.083  wall   97.745 (spread send 0.000)
