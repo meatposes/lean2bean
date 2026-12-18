@@ -1,4 +1,6 @@
-# lean2bean
+<p align="center"><img src="assets/logo.webp" alt="lean2bean logo" width="220"></p>
+
+<h1 align="center">lean2bean</h1>
 
 A skill and a worked case study for **changing performance-critical GPU code under a correctness contract**, using Lean 4 + Mathlib for the correctness side and registered predictions plus A/B measurement for the speed side.
 
