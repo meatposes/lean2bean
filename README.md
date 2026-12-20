@@ -15,8 +15,8 @@ The speed question is then settled by microbenchmarks and A/B runs. The skill we
 
 | path | what |
 |---|---|
-| `skill/lean-software-development-analysis/` | The skill (v2.0.0): `SKILL.md` + `references/`. Drop it into an agent's skills directory (Claude Code: `~/.claude/skills/`). |
-| `skill/CHANGELOG.md` | v1.0 → v2.0.0 and why each change was made. |
+| `skill/lean-software-development-analysis/` | The skill (v2.1.0): `SKILL.md`, `references/` and `scripts/leancheck.py`. Drop it into an agent's skills directory (Claude Code: `~/.claude/skills/`). |
+| `skill/CHANGELOG.md` | v1.0 → v2.1.0 and why each change was made. |
 | `case-studies/<target>/` | One folder per analysed codebase. Each one is self-contained: write-ups, ledgers, Lean proofs, benchmark sources, calibration and raw run logs. |
 | `case-studies/iais/` | The first case study: [iais](https://github.com/urakozz/intel-arc-inference-server) serving Qwen4-35B-A3B on two Intel Arc Pro B70s with tensor parallelism. |
 | `docs/` | Background research that isn't tied to one target: Lean on existing codebases, GPU performance models, Arc/SYCL/XMX, key concepts, sources. |
@@ -37,6 +37,7 @@ Why one folder per target: the ledgers, Lean model, calibration vectors and run 
 
 What you can check without our hardware:
 - **The proofs.** `cd case-studies/iais/Lean && lake exe cache get && lake build Lean2Bean`. Then `#print axioms` on any theorem. B-gate theorems may also show `<thm>._native.bv_decide.ax_*` (the compiled LRAT check); nothing else beyond `propext`, `Classical.choice` and `Quot.sound` should appear.
+- **The statements, not just the proofs.** A theorem can build with clean axioms and still certify nothing. From the repo root, with `lake` on PATH, run `python3 skill/lean-software-development-analysis/scripts/leancheck.py case-studies/iais/Lean/Lean2Bean/Iais/<File>.lean` (it finds the lakefile itself): it fails on warnings (unused hypotheses included), disallowed axioms, assumption ids cited but not used as hypotheses, and files with no quantified theorem. `tests/T008-branch-comparison.md` has a worked example of proofs that passed the old gate and fail this one.
 - **The embeddings.** Each modelled step cites iais source as `file:line`. Check the citations against upstream iais. A wrong citation means the proof covers the wrong code.
 - **The ledgers.** `PREDICTIONS.md` is append-only: every prediction was written before its measurement, and its result appended afterwards. Check that predictions follow from the model and calibration as stated, and that the verdicts follow from the logs in `bench/runs/`.
 

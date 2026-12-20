@@ -1,7 +1,7 @@
 ---
 name: lean-software-development-analysis
-description: Use when changing performance-critical code under a correctness contract (bitwise-identical output, card-to-card or shared-memory protocols, bit encodings). Prove in Lean 4 that each change keeps the contract before building it, validate the hardware assumptions with microbenchmarks before building, then measure the speed with a registered prediction and an A/B. Lean bounds speed only where a bound rules a candidate out. Typical asks are "is this optimization safe / bitwise", "is this mailbox / flag protocol deadlock-free", "which optimization is worth trying", a GPU kernel or tensor-parallel crossing change. Covers Intel Arc / SYCL / OpenCL / XMX / PCIe, the the rig B70/B50 rig, iais and the lean2bean project.
-version: 2.0.0
+description: Use when changing performance-critical code under a correctness contract (bitwise-identical output, card-to-card or shared-memory protocols, bit encodings). Prove in Lean 4 that each change keeps the contract before building it, validate the hardware assumptions with microbenchmarks before building, then measure the speed with a registered prediction and an A/B. Lean bounds speed only where a bound rules a candidate out. Typical asks are "is this optimization safe / bitwise", "is this mailbox / flag protocol deadlock-free", "which optimization is worth trying", a GPU kernel or tensor-parallel crossing change. Covers Intel Arc / SYCL / OpenCL / XMX / PCIe, the reference B70/B50 rig, iais and the lean2bean project.
+version: 2.1.0
 platforms: [linux, macos, windows]
 metadata:
   hermes:
@@ -57,7 +57,12 @@ Reference case study: `case-studies/iais/` in this repo (history: v1.x framed Le
    - Model the routine over `BitVec` exactly as written: wraparound, shifts, the canonical-NaN substitution.
    - The specification must be **independent** of the code, for example IEEE round-to-nearest-even defined by cases. Never the same add-and-shift restated.
    - The domain is the code's **documented precondition**. `rne_bf16` says "NaN not expected": prove it for non-NaN inputs, and prove separately what happens on NaN (wrap or not), so a caller that can pass NaN is caught.
-   - Prove with `bv_decide`. Check axioms under the B-gate policy below.
+   - Prove with `bv_decide` when the problem is finite or preprocessing closes it.
+     Variable-width `BitVec` division can make SAT search exponential even with
+     a larger timeout; in that case use an independent Nat specification and
+     bridge through `BitVec.toNat_mul`, `BitVec.toNat_add`, `BitVec.toNat_udiv`,
+     and `BitVec.toNat_umod` with explicit no-wrap hypotheses. Check axioms under
+     the B-gate policy below.
 5. **GATE E-gate, bitwise equivalence.** Follow `references/lean-patterns.md` § E.
    1. **Check contraction first.** Floating-point contraction lets the compiler fuse `a*b+c` into an `fma`, and OpenCL C allows it by default. iais sets `#pragma OPENCL FP_CONTRACT OFF` only in some files, and in `gemm_sm.cl` only from line 703 on.
       - If the region under change has contraction ON, a source-level proof does not cover it. Either turn contraction off in that region (a change of its own), or write an assumption ("IGC contracts both variants identically"). Validate it with an ISA diff or an output hash on a sweep.
@@ -65,9 +70,10 @@ Reference case study: `case-studies/iais/` in this repo (history: v1.x framed Le
    2. **Shallow-embed the reference and the change** as `FExpr` terms. `FExpr` is an opaque-float expression tree (`add`, `mul`, `fma`, `rne16`, `cvt`, leaves) with **no algebraic laws**: equal trees means the same operations in the same order.
       - Generate the terms from the code's loop structure as Lean functions (reduction order, split-K tree, slot order, passes, tiles), parameterized by the shape constants.
       - Every modelled step cites the source as `file:line`. The proof covers the model; the citation is how a reviewer checks that the model is the code.
-   3. **Prove reference = change** for every shape in range. Use structural induction for the general case, and `decide` for concrete shapes as a smoke test.
-   4. **No proof, no build.** A failed proof is a finding: the change is not bitwise. Stop and ask the user whether "judged, not bitwise" is acceptable, as it was for bf16 mail. Log the answer.
-   5. **Record** the theorem name in the prediction block. After the build, the output-hash check still runs: the proof covers the model, and the hash covers the gap between model and code. A hash mismatch after a passing proof means the embedding is wrong. Repair it under G6.
+   3. **Check the model against the code before proving.** `#eval` both terms under a `Float32` instance of `FOps` (`references/lean-patterns.md` § E) on one dumped input, and compare the bits with the kernel's output on the same input. A mismatch means the embedding is wrong. This catches it in minutes instead of at the post-build hash.
+   4. **Prove reference = change** for every shape in range, quantified over every `FOps` (so no float law can be used). Use structural induction for the general case, and `decide` for concrete shapes as a smoke test. Pair it with a **mutant** theorem: a plausible wrong version (reordered, other partition, other tie-break) is provably *not* equal.
+   5. **No proof, no build.** A failed proof is a finding: the change is not bitwise. Stop and ask the user whether "judged, not bitwise" is acceptable, as it was for bf16 mail. Log the answer.
+   6. **Record** the theorem name in the prediction block. After the build, the output-hash check still runs: the proof covers the model, and the hash covers the gap between model and code. A hash mismatch after a passing proof means the embedding is wrong. Repair it under G6.
 6. **GATE P-gate, protocol safety.** Follow `references/lean-patterns.md` § P.
    1. Model the protocol as a transition system:
       - per-card program counters;
@@ -131,6 +137,15 @@ After a P-gate or B-gate proof, list the runtime guards the proved invariant mak
 
 Each removal is a normal candidate: G4, prediction, A/B.
 
+### Branch comparison (no new build)
+When asked to compare a target repo's branches, no measurement is implied; the deliverable is the coverage map:
+- Map lineage first: `git merge-base` and branch containment (`git log <tip> ^<base>`, `git branch --contains`). A tuning branch can be an ancestor of a later branch's tip, so branch names do not imply independent lines; a branch whose work was merged back into main carries into every branch cut after the merge.
+- Per branch: tip, base (merge-base with the mainline), unique commits, diff stat, and the claims its commit messages make.
+- **Hunk coverage.** For each branch, list every diff hunk in the kernels and the hot path, and map it to a theorem, an `ASSUMPTIONS.md` row, or "out of scope: <reason>". Do not stop at the operation that is easiest to prove. Example: iais `df_candidate.cl` SG 32→16 changes the max reduce, the argmax index tie-break (`sub_group_reduce_min`), the per-sub-group top-k threshold `C/(WG/SG)` and the uint scans. A theorem about the max alone leaves three hunks uncovered.
+- Map each claim to both halves: the measurement (ledger prediction + result, hash check) and the proof (theorem covering the structural hypothesis the change rests on — rowwise independence, tree invariance under partition or list restructuring, reduction-tree invariance under sub-group size). A commit message saying "bitwise" is certified only when both exist; a structural hypothesis with no theorem is a coverage gap to fill, not a certified claim.
+- Report as a per-branch table: base, tip, delta, claim, theorem names, measured result, and a hunk-coverage count (covered / total).
+- **Path or call-graph differences are not Lean work.** A `decide` over a hand-copied list of steps or file names restates the diff (`leancheck` fails a file made only of those). Lean adds value when the theorem ranges over what the code ranges over: every shape, input, partition or interleaving.
+
 ## Lean rules
 
 - **Axioms, E/P gates and performance theorems:** `#print axioms` shows only `propext`, `Classical.choice`, `Quot.sound`. Reject `sorryAx`, `Lean.ofReduceBool` and any project `axiom`. No `native_decide`.
@@ -138,6 +153,10 @@ Each removal is a normal candidate: G4, prediction, A/B.
 - Hardware and compiler facts are hypotheses `hA<NNN>` tied to ledger rows, never `axiom`s.
 - `FExpr` has no laws. Never add commutativity, associativity or `fma = mul + add` lemmas to it: they would prove non-bitwise changes "equal".
 - Retire falsified theorems with `@[deprecated]` (G6), and don't leave them standing.
+- **Every headline theorem has parameters** the code varies (shape, M, SG, input words, schedule). Statements about literals transcribed from source, closed by `decide`/`rfl`, are smoke tests and never headlines.
+- **Every headline theorem has a mutant** that the same model rejects (`references/lean-patterns.md`, "Mutants").
+- **Abstract results need an instance bridge.** A theorem over a lattice, a ring or ℝ says nothing about kernel floats until a bridge lemma ties it to the actual operation, with NaN, signed zero and rounding as explicit hypotheses.
+- **Validate with `scripts/leancheck.py`** (warnings, axioms, statement diff against the brief, `hA` binders, a quantified theorem). It runs as `lake env lean`; an unused-binder warning is a failure, not noise.
 - Prefer kernel-checked tactics (`decide`, `omega`, `simp`, `induction`, `linarith`, `bv_decide` under its policy) over SMT oracles. In ProofWright's study, SMT checkers were unstable on 17% of cases.
 
 ## Success criteria (a run PASSES only if all hold)
@@ -148,6 +167,7 @@ Each removal is a normal candidate: G4, prediction, A/B.
 4. Every hardware or compiler assumption a build or proof relied on was validated by microbenchmark first (G4), except at most one flagged open-risk.
 5. Every speed claim was a registered prediction tested by A/B (≥5 runs per arm).
 6. Misses, output-hash mismatches included, were followed by G5/G6 before the next prediction.
+7. Every theorem cited in a gate, ledger or report passed `scripts/leancheck.py` and the lead's statement checks, whoever wrote it.
 
 A run with no speed gain but proved-safe candidates and honest kills **passes**. A run that built an unproved "bitwise" change **fails**, whatever its speed. A proof with no measurement is not a speed result. A measurement with no registered prediction is not a result.
 
@@ -212,8 +232,8 @@ Never reuse a vector across a key change. A fitted parameter never goes into a v
 - **Model ≠ code.** An embedding proof is only as good as its `file:line` citations. A reviewer checks them, and the output hash backs them up.
 - **Contraction.** A source-order proof is void where `FP_CONTRACT` is on.
 - **Circular specs.** A B-gate spec that restates the implementation proves nothing.
-- **Domains.** Prove over the documented precondition and state what happens outside it.
-- **Ceremony.** `#print axioms` passes trivial theorems; only the "rules out" test catches them.
+- **Domains.** Prove over the documented precondition and state what happens outside it; when `bv_decide` returns a counterexample, refine the precondition before increasing the timeout because the counterexample usually exposes a missing domain constraint.
+- **Ceremony.** `#print axioms` passes trivial and vacuous theorems. The checks that catch them are the "rules out" test, the mutant, and `leancheck`'s unused-binder failure. Example from T008: `barrier_tree_invariance` concluded `fin ≠ fin'` from its own hypothesis `fin' k = fin k + lat`, with its two schedule hypotheses unused; the build was reported "clean" over the linter warnings.
 - **Prose assumptions** decide outcomes unseen; ledger them (G4).
 - **Stale model.** Explaining a miss is not repairing it (G6).
 - **Diagnostic sprawl.** Use one discriminating measurement (G5), not seven one-hypothesis benches.
@@ -232,8 +252,29 @@ The reference run used Claude Code as the proof author and a Hermes Agent instan
   - the scope review;
   - assumption lists and discriminating-experiment design;
   - verdicts and repairs.
-- **Hermes:** measurements and A/B runs from a fixed brief that names the ledger ids, plus builds, deploys and metric scraping. Hermes's PRIMARY model (35B-A3B class) must not author Lean proofs; it loops and leaves `sorry`.
+- **Hermes:** measurements and A/B runs from a fixed brief that names the ledger ids, plus builds, deploys and metric scraping.
 - Steerable or long work goes to a visible gateway session. Small bounded steps (≤3 items, fixed file list) can go to Kanban.
+
+### Delegated Lean authoring
+
+Any agent or subagent may write Lean, whatever its model. Authorship confers no trust. A theorem counts (in a gate, a ledger row or a report) only after the **lead agent** has validated it. The report names who wrote each file and who validated it.
+
+- **Statement-first briefs (preferred).** The lead writes each headline theorem's statement: signature, docstring with `file:line` citations and the `hA<NNN>` binders, body `sorry`. It also writes the mutant theorem (below). The delegate fills proofs and may add lemmas, but must not edit a headline statement. Kernel-checked proofs need no review. Statements are where vacuity gets in, so the lead keeps them.
+- **Delegate-written statements** (exploration, or a lead without the context) are allowed. Treat them as proposals and run the statement checks below before relying on any of them.
+- **Bound the brief:** one file, the named theorems, a time or call budget. A child cut off mid-run (for example by a repetition detector) leaves a partial file. It goes through the same validation.
+
+**Validation, by the lead, on every file before any theorem in it is cited:**
+Run `scripts/leancheck.py <file>[:<brief>]` for checks 1–3 and the binder half of 4; it exits non-zero on any failure. Then:
+1. `lake env lean <file>` prints **no warnings**. An unused-variable warning on a theorem binder means that hypothesis, often an `hA<NNN>` or a schedule, is not doing any work. Also reject `sorry` and deprecation warnings.
+2. `#print axioms` passes the Lean rules axiom policy for every theorem. Reject any project `axiom`, including opaque functions declared as axioms to stand in for code.
+3. Headline statements match the brief exactly (diff them).
+4. Each headline statement passes the statement checks:
+   - **Relational:** an E-gate theorem equates the reference model and the change model, both generated from code. A property of one variant only (disjoint leaves, say) is a lemma.
+   - **Quantified:** it ranges over a parameter the code varies (shape, M, SG, inputs, interleavings). A `decide`/`rfl` fact about literals transcribed from the code is at best a smoke test.
+   - **Hypotheses used and ledgered:** every `hA<NNN>` the docstring names is a binder, and rule 1 shows it is used. If the conclusion follows from one hypothesis restated, the theorem is vacuous.
+   - **Instance bridge:** a theorem stated over an abstract structure (lattice, ring, ℝ) is applied to the actual operation, with the conditions that make the instance valid (NaN, signed zero, rounding) stated as hypotheses.
+   - **Mutant fails:** the paired mutant theorem proves that a plausible wrong version of the change (reordered, other tie-break, other partition) is *not* equal under the same model. If the model cannot tell the mutant from the change, the theorem certifies nothing.
+5. **Failing file:** the lead either repairs it or discards it, then reruns 1–4 on the result. A proof the lead rewrote counts as lead-authored.
 
 ## Economics
 
@@ -245,4 +286,5 @@ Cedar: model + proof ≈ 0.3× production LOC (~1:3.4). A B-gate proof takes min
 - `ASSUMPTIONS.md`: assumption ledger (append-only; a status change is a new line)
 - `DEAD_ENDS.md`, `calibration/<key>.json`, `tests/T00N-*.md`
 - `Lean/Lean2Bean/<Target>/`: `Bits*.lean` (B), `Proto*.lean` (P), `Equiv*.lean` (E), `Perf*.lean` (rule-outs only); the shared `FExpr` lives in `Lean/Lean2Bean/Core/FExpr.lean`
-- References: `references/lean-patterns.md` (E/P/B skeletons), `references/assumption-ledger.md`, `references/prediction-ledger.md`, `references/calibration.md`, `references/rig-example.md`, `references/lean-toolchain-bootstrap.md`
+- `scripts/leancheck.py`: the lead's validation of a proof file
+- References: `references/lean-patterns.md` (E/P/B skeletons, mutants, partition-invariant reductions), `references/assumption-ledger.md`, `references/prediction-ledger.md`, `references/calibration.md`, `references/rig-example.md`, `references/lean-toolchain-bootstrap.md`

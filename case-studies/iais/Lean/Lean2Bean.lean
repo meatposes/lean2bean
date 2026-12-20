@@ -7,3 +7,4 @@ import Lean2Bean.Iais.ProtoWire
 import Lean2Bean.Iais.Fusion
 import Lean2Bean.Iais.CritPath
 import Lean2Bean.Iais.CritKernels
+import Lean2Bean.Iais.BranchDiff

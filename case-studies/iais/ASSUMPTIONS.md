@@ -43,3 +43,52 @@ later date; the latest line for an id is its current status. Rows A-001..A-013 w
 A dependent bf16 DPAS (k16, SIMD16) costs 10.67 ns (P-028); `latB70 .dpas = 1067` in CritKernels.lean. add, mul and
 round still take the fma's 2.94 ns (A-026). The shuffle (4.93 ns) and special (7.80 ns) figures are paired
 measurements minus an add.
+
+## A-029 — vLLM slot encoding has no unsigned 64-bit wrap in valid allocations  (2026-12-19)
+For the common `CP_SIZE = 1` path in `vllm/v1/worker/gpu/block_table.py:398-426`,
+valid allocations are assumed to satisfy `block.toNat * block_size.toNat < 2^64` and
+`block.toNat * block_size.toNat + offset.toNat < 2^64`. These are the `hmul` and `hadd`
+preconditions in `Lean2Bean.VllmSlotEncoding.Bits`.
+Status: open-risk. This is a source-level runtime precondition, not a the rig measurement.
+Cheapest falsifier: a debug assertion in the slot-mapping/cache path with a large block
+product; `slotEncode_wraparound_counterexample` proves that the Lean model wraps at 2^63.
+Used by: B-gate `slotMapping_roundtrip`; no serving or speed claim is made.
+
+## A-030 — the hc down kernel's per-row instruction sequence is the build's  (2026-12-20)
+Each row's accumulator chain is computed inside the work-group from that row's own activations; no
+cross-row communication in the kernel body. q4_hc.cl:933 (DN_MR), 935-937 ("a row's chain and tree
+are the one-group build's"), 945-947 ("a row's DPAS dot does not depend on the rows beside it"),
+966-968 (r0 = get_group_id(1) * DN_MR), 1032 (acc[m] = 0.0f seed), 1039-1042 (per-row fma chain).
+Status: closed by code reading - the kernel structure is visible in the source; no measurement needed.
+Used by: BranchDiff `chainOff_leaves`, `rowwise_leaves`, `rowSlots_disjoint`, `rowwise_indep`.
+
+## A-031 — the hardware work-group barrier has positive latency and no arithmetic content  (2026-12-20)
+A barrier instruction neither adds nor multiplies; its latency enters the schedule, not the tree.
+Op.barrier (CritPath.lean:32); the barrier latency value is the A-026 window's measurement.
+Status: open-risk - the "no arithmetic content" half is a hardware semantic fact, not re-measured.
+Cheapest falsifier: a barrier instruction that changes a row's output bits; the tree-invariance
+theorem rules this out at the model level, so a hardware counterexample would falsify the semantic claim.
+Used by: BranchDiff `barrier_tree_invariance` (the hlat hypothesis).
+
+## A-032 — the hardware max instruction returns the non-NaN operand  (2026-12-20)
+sub_group_reduce_max / the hardware max instruction return the non-NaN operand (maxps semantics);
+"NaN never wins; ties choose the lower id" (df_candidate.cl:2 comment).
+Status: open-risk - a hardware semantic fact; the bit-level NaN behavior is proved for rne_bf16 in
+Bits.lean, not for the hardware max instruction.
+Cheapest falsifier: a NaN lane value changing the sub_group_reduce_max result.
+Used by: BranchDiff `sg_reduce_invariance` (the hA032 hypothesis).
+
+## A-030 — status line  (2026-12-20, proof review)
+Status unchanged (closed by code reading). Used-by correction: no BranchDiff theorem takes `hA030` as a
+binder; it appears in docstrings only (leancheck: "docstring names hA030 but it is not a binder"). The
+four cited theorems are lemmas about one model and do not rest on it. See T008 "Review (2026-12-20)".
+
+## A-031 — status line  (2026-12-20, proof review)
+Status unchanged (open-risk). Used-by correction: `barrier_tree_invariance` is vacuous (its conclusion
+follows from its own `hbar` hypothesis; schedule hypotheses unused) and is retired with
+`@[deprecated]`. No theorem currently uses A-031.
+
+## A-032 — status line  (2026-12-20, proof review)
+Status unchanged (open-risk). Used-by correction: `sg_reduce_invariance` is stated over an abstract
+lattice, takes no `hA032` binder and has no bridge to the kernel's two-step reduce
+(df_candidate.cl:36-37). It does not certify the SG 32->16 change. No theorem currently uses A-032.

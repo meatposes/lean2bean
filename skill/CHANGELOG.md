@@ -17,3 +17,12 @@
   - B-gate: bit routines, proved with `bv_decide` against independent specs over the documented domain. Its compiled-LRAT axiom is allowed for B-gate theorems only.
 
   Performance theorems are optional and allowed only when they rule a candidate out. The output-hash check stays as the backstop for the model-to-code gap. See `case-studies/iais/tests/T004-SKILL-HANDOFF.md`, and T005 for the first run.
+- **v2.1.0** (2026-12-20). Lean proofs that say something. Two agent runs (a vLLM branch comparison and an iais branch comparison) produced theorems that passed build + `#print axioms` and certified close to nothing. Examples: `decide` over hand-copied lists of steps (a diff in Lean syntax); a theorem whose conclusion followed from its own hypothesis, with its other hypotheses unused (the linter warned; the run reported "clean"); a lattice theorem cited for a float sub-group change that also altered a tie-break, a top-k threshold and integer scans. Changes:
+  - **Delegated Lean authoring is allowed.** Any agent or subagent may write proofs; nothing counts until the lead validates it. Preferred: the lead writes the headline statements and mutants, and the delegate only fills proofs.
+  - **`scripts/leancheck.py`** fails a file on any warning, a disallowed axiom, a headline statement changed from the brief, an `hA<NNN>` cited in a docstring but not a binder, or a file with no quantified theorem.
+  - **Statement rules:** headline theorems are relational (reference = change), quantified over what the code varies, and paired with a mutant the same model rejects. Abstract results need an instance bridge to the real operation.
+  - **E-gate:** `FExpr` gets an evaluator over any `FOps` (no laws usable), `eval_congr`, and a `Float32` model-vs-code check before proving.
+  - **New patterns:** partition-invariant reductions (argmax with tie-break, uint scans), and mutants for E, P and B.
+  - **Branch comparison:** map every diff hunk to a theorem, an assumption, or "out of scope". Path or call-graph differences are not Lean work.
+
+  See `case-studies/iais/tests/T008-branch-comparison.md`, "Review (2026-12-20)".
