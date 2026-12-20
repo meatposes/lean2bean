@@ -4,7 +4,7 @@
 
 **Rig:** 4× Arc Pro B70 behind a PLX PEX9781 Gen3 switch (one shared Gen3 x16 uplink), `xe` driver, compute-runtime 26.40 in the container. The full topology is in `../../skill/lean-software-development-analysis/references/rig-example.md`.
 
-**Period:** 2026-12-15 to 2026-12-16. This folder keeps the original project layout, so relative paths in the write-ups resolve from here.
+**Period:** 2026-12-15 to 2026-12-20. This folder keeps the original project layout, so relative paths in the write-ups resolve from here.
 
 ## Reading order
 
@@ -16,6 +16,7 @@
 | `tests/T003-SKILL-HANDOFF.md` | Why T003 failed as a process, and the skill v1.2.0 gates that came out of it. |
 | `tests/T004-SKILL-HANDOFF.md` | The change of purpose: Lean for correctness gates, measurement for speed (skill v2.0.0). |
 | `tests/T005-correctness-gates.md` | First run under v2.0.0: B-gate (bit routines), P-gate (mailbox and wire protocols) and the serial-path model. Findings include `rne_bf16`'s NaN behaviour and the wire's dependence on hardware ordering (A-020). |
+| `tests/T008-branch-comparison.md` | Branch comparison (skill v2.0.0) and its review under v2.1.0: the proofs built with clean axioms but did not certify the branches' bitwise claims. The worked example behind `leancheck.py`. |
 | `PREDICTIONS.md` | Every prediction, registered before measurement, with results appended. P-001's block is never edited. |
 | `ASSUMPTIONS.md` | Hardware and compiler assumptions, with how each was validated or falsified. |
 | `DEAD_ENDS.md` | What didn't work, and why. |
@@ -25,7 +26,7 @@
 | `research/t005/` | T005 working notes, including the measurement-agent briefs. |
 | `PROJECT-README.md` | The original project README (its status lines are historical). |
 
-Later work (T006, predictions P-027 to P-038) is recorded in `PREDICTIONS.md` and `ASSUMPTIONS.md`, but it has no write-up in `tests/` yet.
+Later work (iais T006, predictions P-027 to P-038) is recorded in `PREDICTIONS.md` and `ASSUMPTIONS.md`, but it has no write-up in `tests/` yet. The vLLM work numbered T006/T007 lives in `../vllm/`.
 
 ## Placeholders
 

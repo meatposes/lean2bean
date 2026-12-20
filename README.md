@@ -19,6 +19,7 @@ The speed question is then settled by microbenchmarks and A/B runs. The skill we
 | `skill/CHANGELOG.md` | v1.0 → v2.1.0 and why each change was made. |
 | `case-studies/<target>/` | One folder per analysed codebase. Each one is self-contained: write-ups, ledgers, Lean proofs, benchmark sources, calibration and raw run logs. |
 | `case-studies/iais/` | The first case study: [iais](https://github.com/urakozz/intel-arc-inference-server) serving Qwen4-35B-A3B on two Intel Arc Pro B70s with tensor parallelism. |
+| `case-studies/vllm/` | Started: a B-gate on vLLM's KV slot encoding, and a branch comparison kept as the example of Lean that restates a diff. |
 | `docs/` | Background research that isn't tied to one target: Lean on existing codebases, GPU performance models, Arc/SYCL/XMX, key concepts, sources. |
 
 Why one folder per target: the ledgers, Lean model, calibration vectors and run logs only make sense together, for one codebase on one rig. A new analysis starts a new `case-studies/<target>/` with the same layout. Generic material lives in `skill/` and `docs/`.

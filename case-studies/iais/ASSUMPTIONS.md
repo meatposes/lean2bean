@@ -44,16 +44,6 @@ A dependent bf16 DPAS (k16, SIMD16) costs 10.67 ns (P-028); `latB70 .dpas = 1067
 round still take the fma's 2.94 ns (A-026). The shuffle (4.93 ns) and special (7.80 ns) figures are paired
 measurements minus an add.
 
-## A-029 — vLLM slot encoding has no unsigned 64-bit wrap in valid allocations  (2026-12-19)
-For the common `CP_SIZE = 1` path in `vllm/v1/worker/gpu/block_table.py:398-426`,
-valid allocations are assumed to satisfy `block.toNat * block_size.toNat < 2^64` and
-`block.toNat * block_size.toNat + offset.toNat < 2^64`. These are the `hmul` and `hadd`
-preconditions in `Lean2Bean.VllmSlotEncoding.Bits`.
-Status: open-risk. This is a source-level runtime precondition, not a the rig measurement.
-Cheapest falsifier: a debug assertion in the slot-mapping/cache path with a large block
-product; `slotEncode_wraparound_counterexample` proves that the Lean model wraps at 2^63.
-Used by: B-gate `slotMapping_roundtrip`; no serving or speed claim is made.
-
 ## A-030 — the hc down kernel's per-row instruction sequence is the build's  (2026-12-20)
 Each row's accumulator chain is computed inside the work-group from that row's own activations; no
 cross-row communication in the kernel body. q4_hc.cl:933 (DN_MR), 935-937 ("a row's chain and tree
